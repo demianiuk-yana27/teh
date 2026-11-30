@@ -10,6 +10,12 @@ BOOK="1oTIkbR8PHpoK-SW3Dxa6T2MhWSYqkb_tuXgV9fw51VU"
 lock=threading.Lock()
 state={"status":"idle","failed":[]}
 def collect(shop,account,start,end,deleted):
+    try:
+        return _collect(shop,account,start,end,deleted,100)
+    except Exception:
+        return _collect(shop,account,start,end,deleted,20)
+
+def _collect(shop,account,start,end,deleted,page_size):
     opener,csrf=_switch(account,complete=True)
     rows={"company":[],"product":[]}
     missing=0
@@ -17,12 +23,12 @@ def collect(shop,account,start,end,deleted):
         seen=set()
         previous=None
         ordered=True
-        for page in range(1,201):
+        for page in range(1,1001):
             def fetch(o,c):
                 if kind=="company":
-                    d=_read(o,"https://my.prom.ua/cms/opinions/company/list",{"filters":[],"page":page,"pageType":"portal","perPage":20,"searchQuery":"","sortingQuery":"default"},c)
+                    d=_read(o,"https://my.prom.ua/cms/opinions/company/list",{"filters":[],"page":page,"pageType":"portal","perPage":page_size,"searchQuery":"","sortingQuery":"default"},c)
                     return d,d.get("opinions"),d.get("pagination")
-                d=_read(o,"https://my.prom.ua/cms/opinions/product/prom/context?page=%d&perPage=20&sortingQuery=-date_created&pageType=portal"%page)
+                d=_read(o,"https://my.prom.ua/cms/opinions/product/prom/context?page=%d&perPage=%d&sortingQuery=-date_created&pageType=portal"%(page,page_size))
                 ctx=d.get("context") or {}
                 return d,ctx.get("opinions"),ctx.get("pagination")
             if page==1 and str(shop.id) in _LARGE_REVIEW_SHOP_IDS:
@@ -56,7 +62,7 @@ def collect(shop,account,start,end,deleted):
                 if not order:missing+=1
                 rows[kind].append([dt.strftime("%d.%m.%Y"),shop.name,order,"\n".join(parts)])
             if page>=total or not items or (ordered and dates and max(dates)<start):break
-        else:raise ValueError("Ліміт 200 сторінок")
+        else:raise ValueError("Ліміт 1000 сторінок")
     return rows,missing
 
 def key(row):
@@ -88,6 +94,7 @@ def register(app,shops_fn,mapping_fn,deleted):
         try:
             sheets=destination()
             by_kind={"company":0,"product":0}
+            known={kind:{key(r) for r in sheet.get("A2:D")} for kind,sheet in sheets.items()}
             shops=shops_fn()
             if ids is not None:
                 shops=[s for s in shops if str(s.id) in ids]
@@ -110,15 +117,19 @@ def register(app,shops_fn,mapping_fn,deleted):
                 for kind,sheet in sheets.items():
                     try:
                         if not rows[kind]:continue
-                        existing={key(r) for r in sheet.get("A2:D")}
+                        if known[kind] is None:
+                            known[kind]={key(r) for r in sheet.get("A2:D")}
+                        existing=known[kind].copy()
                         fresh=[]
                         for r in rows[kind]:
                             k=key(r)
                             if k not in existing:
                                 existing.add(k);fresh.append(r)
                         if fresh:sheet.append_rows(fresh,value_input_option="RAW",table_range="A1:D")
+                        known[kind]=existing
                         written+=len(fresh);by_kind[kind]+=len(fresh)
                     except Exception:
+                        known[kind]=None  # Refresh after an ambiguous write failure.
                         errors.append(sheet.title)
                 if errors:
                     failed.append({"id":str(shop.id),"name":shop.name,"error":"Помилка запису: "+", ".join(errors)})
