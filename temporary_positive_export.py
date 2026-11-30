@@ -11,7 +11,7 @@ lock=threading.Lock()
 state={"status":"idle","failed":[]}
 def collect(shop,account,start,end,deleted):
     opener,csrf=_switch(account,complete=True)
-    rows=[]
+    rows={"company":[],"product":[]}
     missing=0
     for kind in ("company","product"):
         seen=set()
@@ -54,7 +54,7 @@ def collect(shop,account,start,end,deleted):
                 if not parts:continue
                 order=_order_id(item)
                 if not order:missing+=1
-                rows.append([dt.strftime("%d.%m.%Y"),shop.name,order,"\n".join(parts)])
+                rows[kind].append([dt.strftime("%d.%m.%Y"),shop.name,order,"\n".join(parts)])
             if page>=total or not items or (ordered and dates and max(dates)<start):break
         else:raise ValueError("Ліміт 200 сторінок")
     return rows,missing
@@ -66,9 +66,12 @@ def key(row):
 
 def destination():
     book=get_client().open_by_key(BOOK)
-    sheets=book.worksheets()
-    if len(sheets)!=1:raise ValueError("У таблиці має бути один аркуш для експорту")
-    sheet=sheets[0]
+    sheets={kind:book.worksheet(title) for kind,title in (("company","Про компанію"),("product","Про товар"))}
+    for sheet in sheets.values():
+        validate_headers(sheet)
+    return sheets
+
+def validate_headers(sheet):
     h=sheet.get("A1:D1")
     expected=["Дата","Магазин","Номер замовлення","Текст відгуку"]
     if not h or not any(h[0]):
@@ -76,7 +79,6 @@ def destination():
         sheet.update(range_name="A1:D1",values=[expected],value_input_option="RAW")
     elif [str(x).strip().casefold() for x in h[0]]!=[x.casefold() for x in expected]:
         raise ValueError("Перевірте заголовки A1:D1: "+", ".join(expected))
-    return sheet
 
 def register(app,shops_fn,mapping_fn,deleted):
     def worker(start,end,run,ids):
@@ -84,7 +86,8 @@ def register(app,shops_fn,mapping_fn,deleted):
         failed=[]
         written=found=missing=0
         try:
-            sheet=destination()
+            sheets=destination()
+            by_kind={"company":0,"product":0}
             shops=shops_fn()
             if ids is not None:
                 shops=[s for s in shops if str(s.id) in ids]
@@ -102,18 +105,24 @@ def register(app,shops_fn,mapping_fn,deleted):
                 if rows is None:
                     failed.append({"id":str(shop.id),"name":shop.name,"error":"Не вдалося зібрати відгуки або немає доступу"})
                     continue
-                try:
-                    existing={key(r) for r in sheet.get("A2:D")}
-                    fresh=[]
-                    for r in rows:
-                        k=key(r)
-                        if k not in existing:
-                            existing.add(k);fresh.append(r)
-                    if fresh:sheet.append_rows(fresh,value_input_option="RAW",table_range="A1:D")
-                    written+=len(fresh);found+=len(rows);missing+=m
-                except Exception:
-                    failed.append({"id":str(shop.id),"name":shop.name,"error":"Помилка запису в таблицю"})
-            state={**state,"status":"partial" if failed else "success","failed":failed,"message":f"Завершено. Магазинів: {len(shops)}; знайдено: {found}; записано: {written}; без номера: {missing}; невдалих: {len(failed)}."}
+                found+=sum(len(items) for items in rows.values());missing+=m
+                errors=[]
+                for kind,sheet in sheets.items():
+                    try:
+                        if not rows[kind]:continue
+                        existing={key(r) for r in sheet.get("A2:D")}
+                        fresh=[]
+                        for r in rows[kind]:
+                            k=key(r)
+                            if k not in existing:
+                                existing.add(k);fresh.append(r)
+                        if fresh:sheet.append_rows(fresh,value_input_option="RAW",table_range="A1:D")
+                        written+=len(fresh);by_kind[kind]+=len(fresh)
+                    except Exception:
+                        errors.append(sheet.title)
+                if errors:
+                    failed.append({"id":str(shop.id),"name":shop.name,"error":"Помилка запису: "+", ".join(errors)})
+            state={**state,"status":"partial" if failed else "success","failed":failed,"message":f"Завершено. Магазинів: {len(shops)}; знайдено: {found}; записано: {written} (компанія: {by_kind['company']}, товар: {by_kind['product']}); без номера: {missing}; невдалих: {len(failed)}."}
         except Exception as exc:
             state={**state,"status":"error","message":str(exc)[:250],"failed":failed}
         finally:lock.release()
