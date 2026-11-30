@@ -1596,5 +1596,37 @@ window.runSimpleParcels=async function(){
 };
 </script>''' + '</body>', 1)
 
+
+# Isolated temporary technical tools.
+s = s.replace('</aside>', '<div class="navitem">🧰 Тимчасовий технічний розділ</div><div class="sub" data-view="temporary-positive-export">• Вивантаження позитивних відгуків</div></aside>', 1)
+s = s.replace('</main>', '''<section class="view" id="temporary-positive-export"><div class="pagehead"><div class="pageicon">🧰</div><div><h2>Тимчасовий технічний розділ — Вивантаження позитивних відгуків</h2><p>Відгуки про компанію та товар, 4–5 зірок, лише з текстом покупця.</p></div></div><div class="card"><div class="control"><label>Дата від</label><input type="date" id="tempPositiveSince"></div><div class="control"><label>Дата до</label><input type="date" id="tempPositiveUntil"></div><button class="run" type="button" id="tempPositiveRun">Вивантажити відгуки</button><button class="run" type="button" id="tempPositiveRetry" disabled>Повторити невдалі магазини</button><div class="status" id="tempPositiveStatus">Готово до запуску.</div><pre id="tempPositiveFailed" style="white-space:pre-wrap"></pre><a href="https://docs.google.com/spreadsheets/d/1oTIkbR8PHpoK-SW3Dxa6T2MhWSYqkb_tuXgV9fw51VU/edit" target="_blank" rel="noopener">Таблиця результатів</a></div></section>'''+'</main>',1)
+s = s.replace('</body>', r'''<script>
+(function(){
+const $=id=>document.getElementById(id), run=$('tempPositiveRun'), retry=$('tempPositiveRetry'), out=$('tempPositiveStatus');
+let busy=false;
+async function status(){
+ const d=await jf('/api/temporary/positive-export/status',{cache:'no-store'});
+ out.textContent=d.message||'Готово до запуску.';
+ $('tempPositiveFailed').textContent=(d.failed||[]).map(x=>x.name+': '+x.error).join('\n');
+ run.disabled=busy||d.status==='running';retry.disabled=run.disabled||!(d.failed||[]).length;
+ return d;
+}
+async function start(again){
+ if(busy)return;
+ const since=$('tempPositiveSince').value,until=$('tempPositiveUntil').value;
+ if(!again&&(!since||!until||since>until)){out.textContent='Виберіть коректний період.';return;}
+ busy=true;run.disabled=retry.disabled=true;
+ try{
+ await jf('/api/temporary/positive-export/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({since,until,retry:again})});
+ while((await status()).status==='running')await new Promise(r=>setTimeout(r,3000));
+ }catch(e){out.textContent='Помилка: '+e.message;}
+ finally{busy=false;run.disabled=false;status().catch(()=>{});}
+}
+run.addEventListener('click',()=>start(false));retry.addEventListener('click',()=>start(true));
+async function resume(){try{if((await status()).status==='running')setTimeout(resume,3000);}catch(e){}}
+resume();
+})();
+</script>'''+'</body>',1)
+
 p.write_text(s, encoding='utf-8')
 print('Cloudflare frontend validated; training, database and role access views are ready.')

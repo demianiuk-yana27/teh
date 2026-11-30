@@ -3554,3 +3554,6 @@ _register_negative_hanging(app, _positive_login_map, _operations_sheet_id)
 
 from ktv_analytics import register as _register_ktv_analytics
 _register_ktv_analytics(app)
+
+from temporary_positive_export import register as _register_temporary_positive_export
+_register_temporary_positive_export(app, _positive_collection_shops, _positive_login_map, _positive_opinion_deleted)
