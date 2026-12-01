@@ -1219,6 +1219,10 @@ negative_export_fix = r'''<script>
   retryButton.style.cssText = 'display:none;margin:10px 0 0 10px;padding:11px 16px;border:0;border-radius:9px;background:#e9efff;color:#174ea6;font-weight:700;cursor:pointer';
   const exportButton = document.querySelector('#negative-reviews button[onclick*="runNegative"]');
   if(exportButton) exportButton.insertAdjacentElement('afterend', retryButton);
+  const repairButton = document.createElement('button');
+  repairButton.type='button';repairButton.className='run';repairButton.textContent='Довантажити відсутні посилання';
+  if(exportButton) retryButton.insertAdjacentElement('afterend',repairButton);
+  repairButton.addEventListener('click',()=>window.runNegative('repair-links','negativeReviewsStatus'));
   let retryState = null;
   function syncRetry(state){
     retryState = state?.retry_available && state?.process === 'reviews' ? state : null;
@@ -1239,11 +1243,11 @@ negative_export_fix = r'''<script>
     if(!el) return;
     const date = document.getElementById('negativeReviewsDate')?.value || '';
     const endDate = document.getElementById('negativeReviewsDateTo')?.value || date;
-    if(processName === 'reviews' && !retryFailed && !date){
+    if(['reviews','repair-links'].includes(processName) && !retryFailed && !date){
       el.textContent = '❌ Виберіть дату вигрузки.';
       return;
     }
-    if(processName === 'reviews' && !retryFailed && endDate < date){
+    if(['reviews','repair-links'].includes(processName) && !retryFailed && endDate < date){
       el.textContent = '❌ Дата «до» не може бути раніше дати «від».';
       return;
     }
@@ -1252,11 +1256,13 @@ negative_export_fix = r'''<script>
     const button = document.querySelector('#negative-reviews button[onclick*="runNegative"]');
     if(button && processName === 'reviews') button.disabled = true;
     retryButton.disabled = true;
+    repairButton.disabled = true;
     let poll;
     const finish = (message, failed) => {
       if(poll) clearInterval(poll);
       if(button) button.disabled = false;
       retryButton.disabled = false;
+      repairButton.disabled = false;
       el.textContent = (failed ? '❌ ' : '✅ ') + message;
     };
     try {
@@ -1294,6 +1300,7 @@ negative_export_fix = r'''<script>
           el.textContent = '⚠️ Перевірка стану (' + window.__negativeStatusFailures + '/5): ' + error.message + '. Вигрузку повторно не запускайте.';
           if(window.__negativeStatusFailures >= 5) {
             clearInterval(poll);
+            repairButton.disabled = false;
             if(button) button.disabled = false;
             el.textContent = '⚠️ Статус недоступний: ' + error.message + '. Результат вигрузки невідомий. Спочатку перевірте тестову таблицю.';
           }

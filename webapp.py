@@ -241,7 +241,7 @@ def _operational_shops(tab_name):
 def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_ids=None):
     global negative_status
     try:
-        if process_name in {"reviews", "new-shops"}:
+        if process_name in {"reviews", "new-shops", "repair-links"}:
             # Reuse the confirmed account/company mapping already used by
             # positive reviews. Never guess an account ID from company_id.
             login_map = _positive_login_map()
@@ -263,7 +263,7 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
                 destination_spreadsheet_id="16BqyyMUyTNiQaibRVyd-qXzo_XdAzxCvURPfBtGoiJg",
                 login_map=login_map, progress_callback=update_shop_progress,
                 shop_worksheet=(_NEW_NEGATIVE_SHOPS_TAB if process_name == "new-shops" else _NEGATIVE_SHOPS_TAB),
-                retry_shop_ids=retry_shop_ids)
+                retry_shop_ids=retry_shop_ids, links_only=process_name == "repair-links")
             message = (
                 "✅ Результат вигрузки. "
                 f"Знайдено: компанія — {result['collected_company']}, товари — {result['collected_product']}; "
@@ -278,6 +278,9 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
                     message = "🎉 Негативних відгуків не знайдено! " + message
                 else:
                     message = "🎉 Нових негативних відгуків для запису немає — дублікати пропущено! " + message
+            if process_name == "repair-links":
+                message = f"Довантажено посилань: {result['repaired_links']}. Нові рядки не створювалися."
+            message += f" Без отриманого посилання (зібрані відгуки): {result['missing_links']}."
             if result.get("incomplete_shops"):
                 message += " ⚠️ Неповна перевірка у магазинах: " + ", ".join(result["incomplete_shops"]) + "."
             if result.get("skipped") and result.get("errors"):
@@ -703,7 +706,7 @@ def negative_analytics_preview_get_status():
 @app.route("/negative/run/<process_name>", methods=["POST"])
 def run_negative(process_name):
     global negative_status
-    if process_name not in {"reviews", "new-shops", "analytics", "order-check"}:
+    if process_name not in {"reviews", "new-shops", "analytics", "order-check", "repair-links"}:
         return jsonify({"status": "error", "message": "Невідомий процес."}), 400
     data = request.get_json(silent=True) or {}
     since = str(data.get("since") or "").strip()
@@ -713,9 +716,9 @@ def run_negative(process_name):
         from datetime import datetime as _now_datetime
         since = _now_datetime.now(ZoneInfo("Europe/Kyiv")).strftime("%Y-%m-%d")
         until = since
-    if process_name in {"reviews", "order-check"} and not since:
+    if process_name in {"reviews", "order-check", "repair-links"} and not since:
         return jsonify({"status": "error", "message": "Виберіть дату."}), 400
-    if process_name == "reviews" and not until:
+    if process_name in {"reviews", "repair-links"} and not until:
         until = since
     if since and until and since > until:
         return jsonify({"status": "error", "message": "Дата початку не може бути пізнішою за дату завершення."}), 400

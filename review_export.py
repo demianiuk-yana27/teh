@@ -294,7 +294,35 @@ def _write_reviews(book, sheet_name, reviews, separated_sheets=None):
     return len(fresh)
 
 
-def run_review_export(spreadsheet_id, since, until="", destination_spreadsheet_id=None, login_map=None, progress_callback=None, shop_worksheet="Список магазинів", retry_shop_ids=None):
+def _repair_links(book, sheet_name, reviews):
+    sheet=book.worksheet(sheet_name)
+    if not reviews: return 0
+    rows=sheet.get("A:L", value_render_option="FORMULA")
+    year=int(reviews[0]["date"].split(".")[-1])
+    def identity(row):
+        p=list(row)+[""]*12
+        return (_sheet_review_date(p[6],year),normalize_name(p[7]),str(p[3]).strip(),str(p[8]).strip())
+    candidates={}
+    for review in reviews:
+        body=f"⭐ {review['rating']}/5"+(f"\n{review['text']}" if review["text"] else "")
+        k=(review["date"],normalize_name(review["shopName"]),str(review.get("orderId") or ""),body.strip())
+        if k[2]: candidates.setdefault(k,[]).append(review)
+    count=0
+    for idx,row in enumerate(rows[2:],3):
+        p=list(row)+[""]*12
+        if p[11]!="": continue
+        k=identity(row)
+        matches=candidates.get(k,[])
+        if len(matches)!=1: continue
+        review=matches[0]
+        if review.get("deletedByBuyer") or not review.get("editUrl"):continue
+        current=sheet.get(f"A{idx}:L{idx}",value_render_option="FORMULA")
+        if not current or identity(current[0])!=k or (list(current[0])+[""]*12)[11]!="":continue
+        sheet.update(range_name=f"L{idx}",values=[[review["editUrl"]]],value_input_option="RAW")
+        count+=1
+    return count
+
+def run_review_export(spreadsheet_id, since, until="", destination_spreadsheet_id=None, login_map=None, progress_callback=None, shop_worksheet="Список магазинів", retry_shop_ids=None, links_only=False):
     if not parse_date(since):
         raise ValueError("Некоректна дата початку вигрузки відгуків.")
     if until and not parse_date(until):
@@ -317,6 +345,7 @@ def run_review_export(spreadsheet_id, since, until="", destination_spreadsheet_i
     separated_sheets = set()
     written = {"company": 0, "product": 0}
     collected_count = {"company": 0, "product": 0}
+    missing_links = repaired = 0
     skipped = 0
     incomplete = 0
     incomplete_shops = []
@@ -352,7 +381,11 @@ def run_review_export(spreadsheet_id, since, until="", destination_spreadsheet_i
             reviews = reviews_by_type[kind]
             collected_count[kind] += len(reviews)
             try:
-                written[kind] += _write_reviews(book, sheet_names[kind], reviews, separated_sheets)
+                missing_links += sum(not x.get("editUrl") and not x.get("deletedByBuyer") for x in reviews)
+                if links_only:
+                    repaired += _repair_links(book, sheet_names[kind], reviews)
+                else:
+                    written[kind] += _write_reviews(book, sheet_names[kind], reviews, separated_sheets)
             except Exception as exc:
                 failed_shop_ids.append(str(shop.id))
                 incomplete += 1
@@ -367,6 +400,8 @@ def run_review_export(spreadsheet_id, since, until="", destination_spreadsheet_i
         # Report the failed shops to the caller so they can be retried selectively.
         print("[negative-reviews] incomplete export: " + "; ".join(errors[:4]), flush=True)
     return {
+        "missing_links": missing_links,
+        "repaired_links": repaired,
         "active": len(shops),
         "skipped": skipped,
         "incomplete": incomplete,

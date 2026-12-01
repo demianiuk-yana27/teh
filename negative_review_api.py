@@ -132,11 +132,20 @@ def _customer_review_url(opener, opinion_id, order_id, kind):
         raise ValueError("Невідомий тип відгуку")
     url = ("https://my.prom.ua/cms/opinions/get_short_url?"
            + urllib.parse.urlencode({"url": target}))
-    result = _read(opener, url)
-    short = result.get("shortUrl")
-    if not isinstance(short, str) or not short.startswith("https://prom.ua/s/"):
-        raise ValueError("Prom не повернув коректне клієнтське посилання")
-    return short
+    for attempt in range(3):
+        try:
+            result = _read(opener, url)
+            short = result.get("shortUrl") or result.get("short_url")
+            if isinstance(short, str):
+                parsed = urllib.parse.urlsplit(short)
+                if parsed.scheme == "https" and parsed.netloc == "prom.ua" and parsed.path.startswith("/s/") and len(parsed.path)>3:
+                    return short
+            print("[negative-reviews] short URL response fields:", sorted(result.keys()), flush=True)
+            raise ValueError("Prom не повернув коректне клієнтське посилання")
+        except (ValueError, urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
+            print("[negative-reviews] short URL attempt:", attempt+1, type(exc).__name__, getattr(exc,"code",None), flush=True)
+            if attempt==2: raise
+            time.sleep(1+attempt)
 
 
 def _order_id(opinion):
@@ -355,7 +364,7 @@ def collect_shop(shop, account, since, until=""):
                             try:
                                 candidate["editUrl"] = _customer_review_url(
                                     opener, oid, candidate["orderId"], kind)
-                            except (ValueError, urllib.error.HTTPError, urllib.error.URLError) as exc:
+                            except (ValueError, urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
                                 print(f"[negative-reviews] short URL unavailable for {kind} opinion {oid}: {type(exc).__name__}", flush=True)
                                 candidate["editUrl"] = ""
                         else:
