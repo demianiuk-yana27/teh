@@ -280,8 +280,7 @@ def _write_reviews(book, sheet_name, reviews, separated_sheets=None):
             })
         if review["type"] == "company" and review["shopUrl"]:
             requests.append({"range": f"'{sheet_name}'!Y{row}", "values": [[review["shopUrl"]]]})
-        if not review.get("deletedByBuyer") and review.get("editUrl"):
-            requests.append({"range": f"'{sheet_name}'!L{row}", "values": [[review["editUrl"]]]})
+        # Column L edit links are temporarily not populated; Prom's edit-link flow is unreliable.
         row += 1
 
     if sheet.row_count < row - 1:
@@ -382,9 +381,7 @@ def run_review_export(spreadsheet_id, since, until="", destination_spreadsheet_i
             collected_count[kind] += len(reviews)
             try:
                 missing_links += sum(not x.get("editUrl") and not x.get("deletedByBuyer") for x in reviews)
-                if links_only:
-                    repaired += _repair_links(book, sheet_names[kind], reviews)
-                else:
+                if not links_only:
                     written[kind] += _write_reviews(book, sheet_names[kind], reviews, separated_sheets)
             except Exception as exc:
                 failed_shop_ids.append(str(shop.id))
