@@ -425,14 +425,39 @@ def probe_analytics_pages(account):
     return output
 
 
-def collect_analytics_context(account):
-    """Fetch the two verified Prom JSON context endpoints for one signed-in shop."""
-    opener, _csrf = _switch(account)
+def collect_analytics_context(account, expected_company_id):
+    """Fetch analytics only after proving that sign-to opened the requested company."""
+    expected = str(expected_company_id).strip()
+    if not expected.isdigit():
+        raise ValueError("Некоректний очікуваний company_id для аналітики")
+    # Complete the CMS redirect; a successful sign-to redirect alone is not enough.
+    opener, csrf = _switch(account, complete=True)
+    # This endpoint exposes company_id on every returned opinion. Use it as an
+    # independent identity check before reading metrics or writing any cells.
+    probe = _read(opener, "https://my.prom.ua/cms/opinions/company/list",
+                  {"filters": [], "page": 1, "pageType": "portal", "perPage": 20,
+                   "searchQuery": "", "sortingQuery": "default"}, csrf)
+    opinions = probe.get("opinions")
+    pagination = probe.get("pagination")
+    if not isinstance(opinions, list) or not isinstance(pagination, dict):
+        raise ValueError("Не вдалося підтвердити магазин перед збором аналітики: некоректна відповідь Prom")
+    if not opinions:
+        # An empty list cannot prove which company is currently active.
+        raise ValueError("Не вдалося підтвердити company_id перед збором аналітики: Prom повернув порожній список")
+    for opinion in opinions:
+        if not isinstance(opinion, dict):
+            raise ValueError("Не вдалося підтвердити магазин: некоректний запис відгуку Prom")
+        actual = str(opinion.get("company_id") or "").strip()
+        if actual != expected:
+            safe_actual = actual if actual.isdigit() else "відсутній або некоректний"
+            raise ValueError("Prom повернув дані іншого магазину: очікували company_id="
+                             + expected + ", отримали=" + safe_actual)
     endpoints = {
         "grades": "https://my.prom.ua/cms/grades/context",
         "company_reviews": "https://my.prom.ua/cms/opinions/company/context",
     }
-    return {name: _read(opener, url, max_attempts=5 if name == "company_reviews" else 4) for name, url in endpoints.items()}
+    return {name: _read(opener, url, csrf=csrf, max_attempts=5 if name == "company_reviews" else 4)
+            for name, url in endpoints.items()}
 
 
 def _find_named_metric(node, names):
