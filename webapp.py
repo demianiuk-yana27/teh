@@ -350,7 +350,7 @@ def _analytics_preview_worker(sheet_id):
         for account in accounts:
             try:
                 analytics_preview_status = {"status": "running", "message": "LifeStyle: читаємо два JSON context Prom…"}
-                context = collect_analytics_context(account)
+                context = collect_analytics_context(account, shop.id)
                 metrics = extract_analytics_metrics(context)
                 if all(metrics.get(k) is None for k in ("monthlyPositive", "yearlyPositive", "successfulOrdersPercent")):
                     raise ValueError("У JSON Prom не знайдено очікуваних числових полів.")
@@ -578,7 +578,7 @@ def _analytics_bulk_worker(sheet_id):
                 metrics = None
                 for account in accounts:
                     try:
-                        candidate = extract_analytics_metrics(collect_analytics_context(account))
+                        candidate = extract_analytics_metrics(collect_analytics_context(account, shop.id))
                         count_keys = ("monthlyPositive", "monthlyNegative", "yearlyPositive",
                                       "yearlyNegative", "affectingOrders", "affectingCancellations")
                         missing = [key for key in count_keys if type(candidate.get(key)) not in (int, float)]
