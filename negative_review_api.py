@@ -367,17 +367,9 @@ def collect_shop(shop, account, since, until=""):
                 if dt and start <= dt and (end is None or dt <= end):
                     candidate = _candidate(opinion, kind, shop)
                     if candidate:
-                        # Company edit links require a real order ID; never insert
-                        # an opinion ID in its place.
-                        if not candidate["deletedByBuyer"] and (kind == "product" or candidate["orderId"]):
-                            try:
-                                candidate["editUrl"] = _customer_review_url(
-                                    opener, oid, candidate["orderId"], kind)
-                            except (ValueError, urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
-                                print(f"[negative-reviews] short URL unavailable for {kind} opinion {oid}: {type(exc).__name__}", flush=True)
-                                candidate["editUrl"] = ""
-                        else:
-                            candidate["editUrl"] = ""
+                        # Edit-link generation is temporarily disabled: Prom's
+                        # short-link endpoint is unreliable and slows exports.
+                        candidate["editUrl"] = ""
                         found.append(candidate)
             total = int(pagination.get("num_pages") or 1)
             if page >= total or (ordered and dates and max(dates) < start):
