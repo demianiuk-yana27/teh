@@ -241,7 +241,7 @@ def _operational_shops(tab_name):
 def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_ids=None):
     global negative_status
     try:
-        if process_name in {"reviews", "new-shops", "repair-links"}:
+        if process_name in {"reviews", "new-shops"}:
             # Reuse the confirmed account/company mapping already used by
             # positive reviews. Never guess an account ID from company_id.
             login_map = _positive_login_map()
@@ -263,7 +263,7 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
                 destination_spreadsheet_id="16BqyyMUyTNiQaibRVyd-qXzo_XdAzxCvURPfBtGoiJg",
                 login_map=login_map, progress_callback=update_shop_progress,
                 shop_worksheet=(_NEW_NEGATIVE_SHOPS_TAB if process_name == "new-shops" else _NEGATIVE_SHOPS_TAB),
-                retry_shop_ids=retry_shop_ids, links_only=process_name == "repair-links")
+                retry_shop_ids=retry_shop_ids, links_only=False)
             message = (
                 "✅ Результат вигрузки. "
                 f"Знайдено: компанія — {result['collected_company']}, товари — {result['collected_product']}; "
@@ -278,9 +278,7 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
                     message = "🎉 Негативних відгуків не знайдено! " + message
                 else:
                     message = "🎉 Нових негативних відгуків для запису немає — дублікати пропущено! " + message
-            if process_name == "repair-links":
-                message = f"Довантажено посилань: {result['repaired_links']}. Нові рядки не створювалися."
-            message += f" Без отриманого посилання (зібрані відгуки): {result['missing_links']}."
+            # Edit-link fetching is temporarily disabled to keep review exports fast.
             if result.get("incomplete_shops"):
                 message += " ⚠️ Неповна перевірка у магазинах: " + ", ".join(result["incomplete_shops"]) + "."
             if result.get("skipped") and result.get("errors"):
