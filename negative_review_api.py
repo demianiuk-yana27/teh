@@ -143,7 +143,14 @@ def _customer_review_url(opener, opinion_id, order_id, kind):
             print("[negative-reviews] short URL response fields:", sorted(result.keys()), flush=True)
             raise ValueError("Prom не повернув коректне клієнтське посилання")
         except (ValueError, urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
-            print("[negative-reviews] short URL attempt:", attempt+1, type(exc).__name__, getattr(exc,"code",None), flush=True)
+            code = getattr(exc, "code", None)
+            # The shortener endpoint may be unavailable while the canonical
+            # buyer-facing URL remains valid. A 404/410 is not transient:
+            # stop retrying and retain the original Prom URL.
+            if code in (404, 410):
+                print("[negative-reviews] short URL endpoint unavailable (HTTP %s); using canonical URL" % code, flush=True)
+                return target
+            print("[negative-reviews] short URL attempt:", attempt+1, type(exc).__name__, code, flush=True)
             if attempt==2: raise
             time.sleep(1+attempt)
 
@@ -298,14 +305,16 @@ def _large_shop_first_page(opener, csrf, account, shop, kind, fetch_page):
             print("[negative-reviews] suspicious empty first page: shop=%s kind=%s attempt=%s" %
                   (shop.id, kind, attempt + 1), flush=True)
             time.sleep(2 * (attempt + 1) + random.uniform(0, .5))
-            opener, csrf = _switch(account)
+            opener, csrf = _switch(account, complete=True)
     raise ValueError(
         "Prom тричі повернув порожній список %s для великого магазину %s. "
         "Перевірка неповна; нуль відгуків не підтверджено." % (kind, shop.name))
 
 
 def collect_shop(shop, account, since, until=""):
-    opener, csrf = _switch(account)
+    # Complete the sign-to CMS redirect before issuing API requests. A 302
+    # alone confirms navigation intent, not that the selected shop is active.
+    opener, csrf = _switch(account, complete=True)
     start, end = parse_date(since), parse_date(until) if until else None
     output = {}
     for kind in ("company", "product"):
