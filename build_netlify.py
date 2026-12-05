@@ -1417,47 +1417,91 @@ review_analytics_js = r'''<script>
 </script>'''
 ktv_analytics_js = r'''
 (function(){
-let busy=false, pending=null;
-const $=id=>document.getElementById(id);
-async function runKtvAnalytics(write,period){
- const status=$('ktvStatus'),since=period.since,until=period.until;
- if(busy)return;
- if(!since||!until||since>until){status.textContent='Виберіть правильний період.';return;}
- busy=true;
- try{
- $('ktvRun').disabled=$('ktvWrite').disabled=true;$('ktvResults').textContent='';status.textContent=write?'Запускаємо запис КТВ…':'Розраховуємо…';
- const response=await fetch('/api/ktv/analytics/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({since,until,write})});
- const data=await response.json().catch(()=>({}));if(!response.ok||!data.run_id)throw Error(data.error||data.message||('Помилка запуску (HTTP '+response.status+')'));
- status.textContent=write?'Запис запущено, очікуємо результат…':'Розрахунок запущено…';
- for(let i=0;i<600;i++){
- await new Promise(resolve=>setTimeout(resolve,3000));
- const r=await fetch('/api/ktv/analytics/status',{cache:'no-store'});if(!r.ok)throw Error('Помилка статусу');
- const state=await r.json();if(state.run_id!==data.run_id)throw Error('Стан іншого запуску');
- status.textContent=state.status==='running'&&write?'Запис КТВ: розрахунок та перевірка таблиці…':(state.message||state.status);
- if(state.status==='running')continue;
- if(state.status==='error')throw Error(state.message);
- const cols=[['orders','КТВ'],['successful','Успішні'],['success_pct','% успішних'],['agreed','Погодились чекати'],['agreed_pct','% погодились'],['saved','Врятовані'],['saved_pct','% врятованих'],['refused','Неврятовані'],['refused_pct','% неврятованих']];
- const table=document.createElement('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:13px';
- function row(values,head=false){const tr=table.insertRow();for(const v of values){const td=document.createElement(head?'th':'td');td.style.padding='8px';td.textContent=v??'—';tr.appendChild(td);}}
- row(['Дата',...cols.map(c=>c[1])],true);
- for(const day of [...state.days,{date:'Разом',...state.summary}])row([day.date,...cols.map(([k])=>day[k]==null?'—':day[k]+(k.endsWith('_pct')?'%':''))]);
- $('ktvResults').appendChild(table);return;
+ let busy=false,pending=null;
+ const $=id=>document.getElementById(id);
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ function setStatus(message){const el=$('ktvStatus');if(el)el.textContent=message;}
+ async function json(url,options={}){
+  const response=await fetch(url,{...options,cache:'no-store'});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(data.error||data.message||('HTTP '+response.status));
+  return data;
  }
- throw Error('Перевищено час очікування.');
- }catch(e){status.textContent='❌ '+e.message;}finally{busy=false;$('ktvRun').disabled=$('ktvWrite').disabled=false;}
-}
-function choose(write){
- if(busy||pending)return;
- const period={since:$('ktvSince').value,until:$('ktvUntil').value};
- if(!period.since||!period.until||period.since>period.until){$('ktvStatus').textContent='Виберіть правильний період.';return;}
- if(!write){runKtvAnalytics(false,period);return;}
- pending=period;$('ktvConfirm').hidden=false;$('ktvRun').disabled=$('ktvWrite').disabled=true;
- $('ktvStatus').textContent='Підтвердіть запис за '+period.since+' — '+period.until+'.';
-}
-$('ktvRun').addEventListener('click',()=>choose(false));
-$('ktvWrite').addEventListener('click',()=>choose(true));
-$('ktvConfirmYes').addEventListener('click',()=>{if(!pending)return;const period=pending;pending=null;$('ktvConfirm').hidden=true;runKtvAnalytics(true,period);});
-$('ktvConfirmNo').addEventListener('click',()=>{pending=null;$('ktvConfirm').hidden=true;$('ktvRun').disabled=$('ktvWrite').disabled=false;$('ktvStatus').textContent='Запис скасовано.';});
+ async function runKtvAnalytics(write,period){
+  if(busy)return;
+  if(!period.since||!period.until||period.since>period.until){setStatus('❌ Виберіть коректний період.');return;}
+  busy=true;
+  const run=$('ktvRun'),writeBtn=$('ktvWrite'),results=$('ktvResults');
+  if(run)run.disabled=true;if(writeBtn)writeBtn.disabled=true;
+  if(results)results.textContent='';
+  const startedAt=Date.now();
+  setStatus(write?'⏳ Запускаємо запис КТВ…':'⏳ Запускаємо розрахунок КТВ…');
+  try{
+   const started=await json('/api/ktv/analytics/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({since:period.since,until:period.until,write})});
+   if(!started.run_id)throw Error('Сервер не повернув ідентифікатор запуску.');
+   setStatus(write?'⏳ Запис КТВ запущено. Очікуємо перевірку таблиці…':'⏳ Розрахунок КТВ запущено. Очікуємо результат…');
+   for(let i=0;i<600;i++){
+    await sleep(2000);
+    const state=await json('/api/ktv/analytics/status');
+    if(state.run_id!==started.run_id){
+     setStatus('⚠️ Запуск ще виконується, але сервер повернув стан іншого процесу. Перевіряємо далі…');
+     continue;
+    }
+    if(state.status==='running'){
+     const elapsed=Math.floor((Date.now()-startedAt)/1000);
+     setStatus('⏳ '+(state.message||(write?'Записуємо КТВ…':'Розраховуємо КТВ…'))+' Минуло '+elapsed+' с.');
+     continue;
+    }
+    if(state.status==='error')throw Error(state.message||'Помилка обробки КТВ.');
+    if(state.status!=='success')throw Error('Невідомий стан процесу: '+state.status);
+    setStatus('✅ '+(state.message||(write?'КТВ записано.':'Розрахунок КТВ завершено.')));
+    const cols=[['orders','КТВ'],['successful','Успішні'],['success_pct','% успішних'],['agreed','Погодились чекати'],['agreed_pct','% погодились'],['saved','Врятовані'],['saved_pct','% врятованих'],['refused','Неврятовані'],['refused_pct','% неврятованих']];
+    if(results&&Array.isArray(state.days)){
+     const table=document.createElement('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:13px';
+     function row(values,head=false){const tr=table.insertRow();for(const value of values){const cell=document.createElement(head?'th':'td');cell.style.cssText='padding:8px;border-bottom:1px solid #dbe3ef;text-align:left';cell.textContent=value??'—';tr.appendChild(cell);}}
+     row(['Дата',...cols.map(c=>c[1])],true);
+     for(const day of [...state.days,{date:'Разом',...(state.summary||{})}])row([day.date,...cols.map(([key])=>day[key]==null?'—':day[key]+(key.endsWith('_pct')?'%':''))]);
+     results.appendChild(table);
+    }
+    return;
+   }
+   throw Error('Минуло 20 хвилин очікування. Процес може ще працювати на сервері — не запускайте його повторно, доки не перевірите стан.');
+  }catch(error){
+   setStatus('❌ '+(error&&error.message?error.message:String(error)));
+  }finally{
+   busy=false;if(run)run.disabled=false;if(writeBtn)writeBtn.disabled=false;
+  }
+ }
+ function choose(write){
+  if(busy||pending)return;
+  const period={since:$('ktvSince')?.value,until:$('ktvUntil')?.value};
+  if(!period.since||!period.until||period.since>period.until){setStatus('❌ Виберіть коректний період.');return;}
+  if(!write){runKtvAnalytics(false,period);return;}
+  pending=period;
+  const confirmBox=$('ktvConfirm');
+  if(confirmBox)confirmBox.hidden=false;
+  $('ktvRun').disabled=true;$('ktvWrite').disabled=true;
+  setStatus('Підтвердіть запис КТВ за '+period.since+' — '+period.until+'.');
+ }
+ function init(){
+  const run=$('ktvRun'),write=$('ktvWrite'),yes=$('ktvConfirmYes'),no=$('ktvConfirmNo');
+  if(!run||!write||!yes||!no||!$('ktvStatus'))return;
+  run.addEventListener('click',()=>choose(false));
+  write.addEventListener('click',()=>choose(true));
+  yes.addEventListener('click',()=>{
+   if(!pending)return;
+   const period=pending;pending=null;
+   $('ktvConfirm').hidden=true;
+   setStatus('⏳ Підтвердження отримано. Починаємо запис КТВ…');
+   runKtvAnalytics(true,period);
+  });
+  no.addEventListener('click',()=>{
+   pending=null;$('ktvConfirm').hidden=true;
+   run.disabled=false;write.disabled=false;
+   setStatus('Запис скасовано.');
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 '''
 s = s.replace('</body>',review_analytics_js+'<script>'+ktv_analytics_js+'</script></body>',1)
