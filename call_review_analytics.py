@@ -223,7 +223,9 @@ def _write_daily(start,end,orders,reviewed,run_id,mode,issues=None):
     sheet.batch_update(updates,value_input_option="USER_ENTERED")
     return {"status":"partial" if incomplete else "success","run_id":run_id,
             "message":"Записано аналітику за вибрані дати. "+("P, R–Y, AD–AE оновлено." if mode=="labels" else "Z–AC оновлено.")+(" ⚠️ Часткові дані: "+"; ".join(incomplete) if incomplete else ""),
-            "written_days":(end-start).days+1,"incomplete_dates":incomplete}
+            "written_days":(end-start).days+1,"incomplete_dates":incomplete,
+            "new_reviews":sum(v["after"] for v in daily.values()),
+            "total_reviews":sum(v["before"]+v["after"] for v in daily.values())}
 
 def _worker(start,end,login_map,run_id,write=False,mode=None):
     global _state
@@ -376,9 +378,7 @@ def _worker(start,end,login_map,run_id,write=False,mode=None):
                         "unavailable_shops":failures,"unmapped_shops":unknown}
                 return
             result=_write_daily(start,end,orders,reviewed,run_id,"reviews",issues)
-            new_reviews=sum(v["after"] for v in daily.values())
-            total_reviews=sum(v["before"]+v["after"] for v in daily.values())
-            result["message"] += f" Збігів ID замовлень: {matched_total}; нових відгуків після продзвону: {new_reviews}; усього враховано відгуків: {total_reviews}."
+            result["message"] += f" Збігів ID замовлень: {matched_total}; нових відгуків після продзвону: {result['new_reviews']}; усього враховано відгуків: {result['total_reviews']}."
             result["prom_reviews_inspected"]=inspected_total
             result["matching_order_ids"]=matched_total
             result["diagnostics_by_shop"]=diagnostics
