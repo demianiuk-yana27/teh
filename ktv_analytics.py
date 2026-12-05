@@ -104,7 +104,9 @@ def run(since,until,write):
     for row,values in enumerate(rows,3):
         v=at(values,0)
         if not norm(v):
-            if days:raise ValueError("Порожня дата всередині місячного блоку.")
+            # Empty spacer rows are harmless; rows with metrics but no date are not.
+            if any(norm(value) for value in values[1:]):
+                raise ValueError(f"Порожня дата в рядку {row} всередині місячного блоку.")
             continue
         if norm(v)=="місяць":
             if not days:raise ValueError("Порожній місячний блок.")
