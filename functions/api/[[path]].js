@@ -4,7 +4,11 @@ export async function onRequest(context) {
   const incoming = new URL(context.request.url);
   const path = context.params.path;
   const suffix = Array.isArray(path) ? path.join('/') : (path || '');
-  const target = new URL('/' + suffix, BACKEND);
+  // KTV analytics Flask routes are registered at /ktv/... (without /api).
+  // Keep the public same-origin /api/... URL, but map this one route family
+  // to the actual backend endpoints.
+  const backendPath = suffix.startsWith('ktv/') ? '/' + suffix : '/' + suffix;
+  const target = new URL(backendPath, BACKEND);
   target.search = incoming.search;
 
   const headers = new Headers(context.request.headers);
