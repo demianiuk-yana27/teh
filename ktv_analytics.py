@@ -96,35 +96,52 @@ def run(since,until,write):
             mismatches.append(f"{chr(65+c)}{r+1}: очікується «{v}», отримано «{actual or 'порожньо'}»")
     if mismatches:
         raise ValueError("Змінилися заголовки Аналітика 2.0: "+"; ".join(mismatches))
+    # Read only the rows needed to locate selected dates/month totals.
+    # Blank cells and later month blocks must not invalidate the selected period.
     rows=sheet.get("A3:L",value_render_option="UNFORMATTED_VALUE")
     positions={}
     blocks={}
-    days=[]
+    current_days=[]
     previous=FIRST
-    for row,values in enumerate(rows,3):
+    selected_months={d.replace(day=1) for d in selected}
+    for offset,values in enumerate(rows):
+        row=offset+3
         v=at(values,0)
         if not norm(v):
-            # Empty spacer rows are harmless; rows with metrics but no date are not.
-            if any(norm(value) for value in values[1:]):
-                raise ValueError(f"Порожня дата в рядку {row} всередині місячного блоку.")
             continue
         if norm(v)=="місяць":
-            if not days:raise ValueError("Порожній місячний блок.")
-            first=days[0][0]
-            expected_days=[first.replace(day=n) for n in range(1,calendar.monthrange(first.year,first.month)[1]+1)]
-            if [x[0] for x in days]!=expected_days or first in blocks:raise ValueError("Некоректний місячний блок.")
-            blocks[first]=(days[0][1],row)
-            for day,r in days:
-                if day in positions:raise ValueError("Повторна дата.")
-                positions[day]=r
-            days=[]
+            if current_days:
+                month=current_days[0][0].replace(day=1)
+                if month in selected_months:
+                    first_day=current_days[0][0]
+                    expected_days=[first_day.replace(day=n) for n in range(1,calendar.monthrange(first_day.year,first_day.month)[1]+1)]
+                    actual_days=[x[0] for x in current_days]
+                    if actual_days!=expected_days:
+                        raise ValueError(f"Некоректний місячний блок {month:%m.%Y}.")
+                    if month in blocks:
+                        raise ValueError(f"Повторний місячний блок {month:%m.%Y}.")
+                    blocks[month]=(current_days[0][1],row)
+                    for day,day_row in current_days:
+                        if day in positions:
+                            raise ValueError("Повторна дата "+str(day)+".")
+                        positions[day]=day_row
+                current_days=[]
             continue
         d=day_value(v,previous)
-        if not d:raise ValueError("Нерозпізнана дата аналітики.")
+        if not d:
+            # Ignore labels or unrelated content outside selected months.
+            continue
         previous=d
-        days.append((d,row))
-    if days:raise ValueError("Немає підсумку Місяць.")
-    updates=[]
+        if d.replace(day=1) in selected_months:
+            current_days.append((d,row))
+    if current_days:
+        month=current_days[0][0].replace(day=1)
+        if month in selected_months:
+            raise ValueError(f"Немає підсумкового рядка «Місяць» для блоку {month:%m.%Y}.")
+    for month in selected_months:
+        if month not in blocks:
+            raise ValueError(f"Не знайдено місячний блок {month:%m.%Y} в Аналітика 2.0.")
+        updates=[]
     months=set()
     def add(r,c,value):
         updates.append({"range":f"{c}{r}","values":[[value]]})
