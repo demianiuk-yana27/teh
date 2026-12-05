@@ -1442,7 +1442,7 @@ ktv_analytics_js = r'''
    setStatus(write?'⏳ Запис КТВ запущено. Очікуємо перевірку таблиці…':'⏳ Розрахунок КТВ запущено. Очікуємо результат…');
    for(let i=0;i<600;i++){
     await sleep(2000);
-    const state=await json('/api/ktv/analytics/status');
+    const state=await json('/api/ktv/analytics/status?run_id='+encodeURIComponent(started.run_id)+'&ts='+Date.now());
     if(state.run_id!==started.run_id){
      setStatus('⚠️ Запуск ще виконується, але сервер повернув стан іншого процесу. Перевіряємо далі…');
      continue;
