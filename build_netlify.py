@@ -1357,7 +1357,7 @@ review_analytics_html = '''<section class="view" id="call-review-analytics">
 <div class="control"><label>До</label><input type="date" id="ktvUntil"></div>
 <button class="run" id="ktvRun" type="button">📊 Розрахувати КТВ</button>
 <button class="run" id="ktvWrite" type="button">📝 Записати КТВ в Аналітика 2.0</button>
-<div id="ktvConfirm" hidden style="margin:12px 0"><p>Підтвердити запис КТВ за вибрані дати?</p><button type="button" class="run" id="ktvConfirmYes">Підтвердити запис</button><button type="button" id="ktvConfirmNo">Скасувати</button></div><div class="status" id="ktvStatus" role="status" aria-live="polite">Готово до запуску.</div><div id="ktvResults" style="margin-top:16px;overflow:auto"></div></div></section>'''
+<div id="ktvConfirm" hidden style="margin:12px 0"><p>Підтвердити запис КТВ за вибрані дати?</p><button type="button" class="run" id="ktvConfirmYes">Підтвердити запис</button><button type="button" id="ktvConfirmNo">Скасувати</button></div><div class="status" id="ktvAnalyticsStatus" role="status" aria-live="polite">Готово до запуску.</div><div id="ktvResults" style="margin-top:16px;overflow:auto"></div></div></section>'''
 s = s.replace('<div class="sub" data-view="call-review-check">• Перевірка відгуків</div>',
               '<div class="sub" data-view="call-review-check">• Перевірка відгуків</div><div class="sub" data-view="call-review-analytics">• Аналітика</div>',1)
 s = s.replace('<section class="view" id="negative-reviews">',review_analytics_html+'<section class="view" id="negative-reviews">',1)
@@ -1420,7 +1420,7 @@ ktv_analytics_js = r'''
  let busy=false,pending=null;
  const $=id=>document.getElementById(id);
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- function setStatus(message){const el=$('ktvStatus');if(el)el.textContent=message;}
+ function setStatus(message){const el=$('ktvAnalyticsStatus');if(el)el.textContent=message;}
  async function json(url,options={}){
   const response=await fetch(url,{...options,cache:'no-store'});
   const data=await response.json().catch(()=>({}));
@@ -1485,7 +1485,7 @@ ktv_analytics_js = r'''
  }
  function init(){
   const run=$('ktvRun'),write=$('ktvWrite'),yes=$('ktvConfirmYes'),no=$('ktvConfirmNo');
-  if(!run||!write||!yes||!no||!$('ktvStatus'))return;
+  if(!run||!write||!yes||!no||!$('ktvAnalyticsStatus'))return;
   run.addEventListener('click',()=>choose(false));
   write.addEventListener('click',()=>choose(true));
   yes.addEventListener('click',()=>{
