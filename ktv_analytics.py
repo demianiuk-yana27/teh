@@ -190,4 +190,8 @@ def register(app):
         return jsonify(run_id=run_id)
     @app.get("/ktv/analytics/status")
     def ktv_analytics_status():
-        return jsonify(_state)
+        response = jsonify(_state)
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+        return response
