@@ -96,69 +96,37 @@ def run(since,until,write):
             mismatches.append(f"{chr(65+c)}{r+1}: очікується «{v}», отримано «{actual or 'порожньо'}»")
     if mismatches:
         raise ValueError("Змінилися заголовки Аналітика 2.0: "+"; ".join(mismatches))
-    # Read only the rows needed to locate selected dates/month totals.
-    # Blank cells and later month blocks must not invalidate the selected period.
+    # Locate only the exact dates requested by the user.
+    # Monthly summary rows are optional and are never required for daily writes.
     rows=sheet.get("A3:L",value_render_option="UNFORMATTED_VALUE")
     positions={}
-    blocks={}
-    current_days=[]
     previous=FIRST
-    selected_months={d.replace(day=1) for d in selected}
     for offset,values in enumerate(rows):
         row=offset+3
-        v=at(values,0)
-        if not norm(v):
+        raw=at(values,0)
+        if not norm(raw) or norm(raw)=="місяць":
             continue
-        if norm(v)=="місяць":
-            if current_days:
-                month=current_days[0][0].replace(day=1)
-                if month in selected_months:
-                    first_day=current_days[0][0]
-                    expected_days=[first_day.replace(day=n) for n in range(1,calendar.monthrange(first_day.year,first_day.month)[1]+1)]
-                    actual_days=[x[0] for x in current_days]
-                    if actual_days!=expected_days:
-                        raise ValueError(f"Некоректний місячний блок {month:%m.%Y}.")
-                    if month in blocks:
-                        raise ValueError(f"Повторний місячний блок {month:%m.%Y}.")
-                    blocks[month]=(current_days[0][1],row)
-                    for day,day_row in current_days:
-                        if day in positions:
-                            raise ValueError("Повторна дата "+str(day)+".")
-                        positions[day]=day_row
-                current_days=[]
-            continue
-        d=day_value(v,previous)
+        d=day_value(raw,previous)
         if not d:
-            # Ignore labels or unrelated content outside selected months.
             continue
         previous=d
-        if d.replace(day=1) in selected_months:
-            current_days.append((d,row))
-    if current_days:
-        month=current_days[0][0].replace(day=1)
-        if month in selected_months:
-            raise ValueError(f"Немає підсумкового рядка «Місяць» для блоку {month:%m.%Y}.")
-    for month in selected_months:
-        if month not in blocks:
-            raise ValueError(f"Не знайдено місячний блок {month:%m.%Y} в Аналітика 2.0.")
-        updates=[]
-    months=set()
+        if d in selected:
+            if d in positions:
+                raise ValueError("Повторна дата "+str(d)+" у рядках "+str(positions[d])+" і "+str(row)+".")
+            positions[d]=row
+    missing=[d for d in selected if d not in positions]
+    if missing:
+        raise ValueError("Не знайдено дати вибраного періоду в Аналітика 2.0: "+", ".join(d.strftime("%d.%m.%Y") for d in missing)+". Перевірте наявність саме цих дат у колонці A.")
+    updates=[]
     def add(r,c,value):
         updates.append({"range":f"{c}{r}","values":[[value]]})
     for d,c in selected.items():
-        if d not in positions:raise ValueError("Немає місячного блоку для "+str(d)+". Створіть його перед записом.")
         r=positions[d]
         old=at(rows[r-3],1)
         if isinstance(old,(int,float)) and old>0 and d not in counts:
             raise ValueError("У джерелі зникли замовлення за "+str(d))
         for col in "BEIK":add(r,col,c[col])
         add(r,"C",f"=E{r}+I{r}+K{r}")
-        for col,expr in {"D":f"C{r}/B{r}","F":f"E{r}/C{r}","J":f"I{r}/(I{r}+K{r})","L":f"K{r}/C{r}"}.items():
-            add(r,col,f'=IFERROR({expr};"")')
-        months.add(d.replace(day=1))
-    for month in months:
-        first,r=blocks[month]
-        for col in "BCEIK":add(r,col,f"=SUM({col}{first}:{col}{r-1})")
         for col,expr in {"D":f"C{r}/B{r}","F":f"E{r}/C{r}","J":f"I{r}/(I{r}+K{r})","L":f"K{r}/C{r}"}.items():
             add(r,col,f'=IFERROR({expr};"")')
     sheet.batch_update(updates,value_input_option="USER_ENTERED")
