@@ -356,7 +356,33 @@ def _worker(start,end,login_map,run_id,write=False,mode=None):
                     "unique_matching_order_ids":len(order_ids.intersection(found)),
                     "selected_order_ids":len(order_ids)}
         if write:
-            _state=_write_daily(start,end,orders,reviewed,run_id,"reviews",issues)
+            inspected_total=sum(v["prom_reviews_in_period"] for v in diagnostics.values())
+            matched_total=sum(v["unique_matching_order_ids"] for v in diagnostics.values())
+            if not selected_shops:
+                _state={"status":"partial","run_id":run_id,
+                        "message":"Запис скасовано: за вибраний період не знайдено замовлень для перевірки. Таблицю не змінювали."}
+                return
+            if not reviewed:
+                _state={"status":"partial","run_id":run_id,
+                        "message":"Запис скасовано: жоден магазин не вдалося перевірити в Prom. Старі значення Z–AC залишено без змін.",
+                        "unavailable_shops":failures,"unmapped_shops":unknown}
+                return
+            if inspected_total>0 and matched_total==0:
+                _state={"status":"partial","run_id":run_id,
+                        "message":f"Запис скасовано: Prom повернув {inspected_total} відгуків, але жоден не зіставився із замовленнями за ID. Старі значення Z–AC залишено без змін. Потрібна перевірка відповідності номерів замовлень.",
+                        "prom_reviews_inspected":inspected_total,
+                        "matching_order_ids":matched_total,
+                        "diagnostics_by_shop":diagnostics,
+                        "unavailable_shops":failures,"unmapped_shops":unknown}
+                return
+            result=_write_daily(start,end,orders,reviewed,run_id,"reviews",issues)
+            new_reviews=sum(v["after"] for v in daily.values())
+            total_reviews=sum(v["before"]+v["after"] for v in daily.values())
+            result["message"] += f" Збігів ID замовлень: {matched_total}; нових відгуків після продзвону: {new_reviews}; усього враховано відгуків: {total_reviews}."
+            result["prom_reviews_inspected"]=inspected_total
+            result["matching_order_ids"]=matched_total
+            result["diagnostics_by_shop"]=diagnostics
+            _state=result
             return
         total_matches=sum(v["unique_matching_order_ids"] for v in diagnostics.values())
         suspicious_zero=bool(sum(v["prom_reviews_in_period"] for v in diagnostics.values()) and total_matches==0)
