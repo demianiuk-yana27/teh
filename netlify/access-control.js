@@ -14,6 +14,6 @@ async function init(){css();try{const r=await fetch('/auth/me',{credentials:'sam
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();deny();
  },true);
  // Search, filters and date selectors remain usable; all save/write requests are denied server-side.
-}}}
+}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
