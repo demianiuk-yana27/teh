@@ -1220,7 +1220,8 @@ negative_export_fix = r'''<script>
   retryButton.type = 'button';
   retryButton.id = 'negativeRetryFailed';
   retryButton.textContent = '🔄 Повторити невдалі';
-  retryButton.style.cssText = 'display:none;margin:10px 0 0 10px;padding:11px 16px;border:0;border-radius:9px;background:#e9efff;color:#174ea6;font-weight:700;cursor:pointer';
+  retryButton.className = 'run secondary';
+  retryButton.style.cssText = 'display:none;margin:10px 8px 6px 0';
   const exportButton = document.querySelector('#negative-reviews button[onclick*="runNegative"]');
   if(exportButton) exportButton.insertAdjacentElement('afterend', retryButton);
   const repairButton = document.createElement('button');
