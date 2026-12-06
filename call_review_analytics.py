@@ -66,6 +66,8 @@ def _orders(start,end,write=False):
                 if not created:good_choice_audit[tab]["invalid_date"]+=1
                 elif start<=created<=end:good_choice_audit[tab]["in_selected_period"]+=1
             if not created or not start<=created<=end:continue
+            raw_label=normalize_name(cells[6]) or "без мітки"
+            stats["label:"+raw_label]+=1
             if shop in EXCLUDED_SHOPS and not write:
                 stats["excluded_shop_rows"]+=1
                 continue
@@ -76,8 +78,7 @@ def _orders(start,end,write=False):
             if not shop or not (order or external_id):
                 stats["missing_identity"]+=1
                 if not write:continue
-            label=normalize_name(cells[6]) or "без мітки"
-            stats["label:"+label]+=1
+            label=raw_label
             item={"tab":tab,"shop":shop,"order":order,"external_id":external_id,"created":created,
                   "label":label,"row":number}
             result[(shop,order or external_id)].append(item)
