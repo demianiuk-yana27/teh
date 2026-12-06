@@ -456,13 +456,13 @@ s = s.replace('data-target-view="dorobky"><span',
               'data-target-view="dorobky"><span', 1)
 positive_html = """<section class="view" id="positive-reviews"><div class="pagehead"><div class="pageicon">⭐</div><div><h2>Позитивні відгуки</h2><p>Попередній перегляд і виключення перед автоматичними відповідями</p></div></div>
 <div class="card"><h3>Збір відгуків</h3><p>Перегляньте текст покупця та позначте прапорцем відгуки, які потребують індивідуальної відповіді. Збираємо з усіх активних магазинів (TRUE) у Google Sheets. Автоматичне надсилання вимкнено.</p>
-<div class="positive-date"><label for="positiveDay">Дата відгуків</label><input type="date" id="positiveDay"/></div>
+<div class="positive-toolbar"><div class="positive-date"><label for="positiveDay">Дата відгуків</label><input type="date" id="positiveDay"/></div>
 <div class="positive-actions">
 <button class="run" type="button" onclick="loadPositivePreview(this)">🔎 Зібрати з усіх магазинів</button>
 <button class="run secondary" type="button" onclick="refreshPositivePreview(this)">🔄 Оновити відгуки за цю дату</button>
 <button class="run secondary" type="button" onclick="retryPositiveFailed(this)">🔄 Повторити невдалі</button>
 <button class="run neutral" type="button" onclick="positiveLoadSharedDay()">☁️ Завантажити спільні результати</button>
-</div>
+</div></div>
 
 
 <div style="margin-top:18px;padding:16px;border:1px solid #dbe3ee;border-radius:12px">
