@@ -45,10 +45,10 @@ def _orders(start,end,write=False):
     good_choice_audit=defaultdict(Counter)
     for tab in TABS:
         # C:I includes hidden and filtered rows: Sheets API reads them normally.
-        rows=book.worksheet(tab).get("C:I")
+        rows=book.worksheet(tab).get("C:L")
         for number,row in enumerate(rows,1):
             stats["rows_seen"]+=1
-            cells=(row+[""]*7)[:7]
+            cells=(row+[""]*10)[:10]
             created=parse_date(cells[0][:10]) if cells[0] else None
             if not created:
                 stats["invalid_date"]+=1
@@ -68,6 +68,15 @@ def _orders(start,end,write=False):
             if not created or not start<=created<=end:continue
             raw_label=normalize_name(cells[6]) or "без мітки"
             stats["label:"+raw_label]+=1
+            # Diagnostic only: inspect label-like values in I:L without exposing order/customer data.
+            for col_index, col_name in zip(range(6, 10), ("I", "J", "K", "L")):
+                candidate=normalize_name(cells[col_index])
+                if candidate:
+                    stats["column_nonempty:"+col_name]+=1
+                    if candidate in ("так", "ні", "нб", "нб2", "є відгук", "проста посилка", "автовідповідач", "смарт"):
+                        stats["column_label:"+col_name+":"+candidate]+=1
+                    else:
+                        stats["column_other:"+col_name]+=1
             if shop in EXCLUDED_SHOPS and not write:
                 stats["excluded_shop_rows"]+=1
                 continue
