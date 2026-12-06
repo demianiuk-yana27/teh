@@ -13,12 +13,7 @@ async function init(){css();try{const r=await fetch('/auth/me',{credentials:'sam
  document.addEventListener('submit',e=>{
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();deny();
  },true);
- // Inputs remain readable/selectable but cannot be edited by managers.
- document.querySelectorAll('input,textarea,select').forEach(el=>{
-  el.readOnly = el.tagName==='INPUT' || el.tagName==='TEXTAREA';
-  el.disabled = el.tagName==='SELECT' || el.type==='checkbox' || el.type==='radio' || el.type==='date';
-  el.setAttribute('aria-readonly','true');
- });
+ // Search, filters and date selectors remain usable; all save/write requests are denied server-side.
 }}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
