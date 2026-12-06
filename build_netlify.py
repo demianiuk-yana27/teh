@@ -470,12 +470,12 @@ positive_html = """<section class="view" id="positive-reviews"><div class="pageh
 <p style="font-size:13px;color:#64748b">Вставте ваші готові шаблони: один шаблон на рядок. Шаблони зберігаються у спільній Google Таблиці. Натисніть «Підготувати план», щоб побачити, який текст дістанеться кожному відгуку. Жодних повідомлень у Prom не надсилаємо.</p>
 
 <textarea id="positiveTemplates" rows="5" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:10px" placeholder="Один шаблон відповіді на рядок"></textarea>
-<div class="positive-actions"><button class="run" type="button" onclick="positiveBuildDrafts(this)">📝 Підготувати план відповідей</button></div>
+<div class="positive-actions positive-plan-actions"><button class="run" type="button" onclick="positiveBuildDrafts(this)">📝 Підготувати план відповідей</button></div>
 <div style="margin:14px 0;padding:12px;border:1px solid #e2e8f0;border-radius:10px">
 <strong>Контрольована черга відповідей — до всіх доступних відгуків</strong>
 <p style="font-size:12px;color:#64748b">Після кожної відповіді сервер звіряє точний текст у Prom. Помилки окремих відгуків зберігаються в журналі, черга переходить далі без автоматичного повтору. За HTTP 429 додається захисна пауза. Журнал поки лише в цьому браузері — не запускайте одночасно з інших пристроїв.</p>
 <label for="positiveBatchLimit">Кількість</label> <select id="positiveBatchLimit" style="padding:9px;border:1px solid #cbd5e1;border-radius:7px"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="all">Усі доступні</option></select>
-<div class="positive-queue-actions">
+<div class="positive-queue-actions positive-queue-launch">
 <button class="run" type="button" onclick="positiveStartQueue()">🚀 Запустити підтверджену чергу</button>
 <button class="run secondary" type="button" onclick="positiveStopQueue()">⏹ Зупинити після поточного</button>
 </div>
