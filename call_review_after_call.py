@@ -79,8 +79,9 @@ def _run(login_map, run_id, retry=False):
         since, until, orders = context["since"], context["until"], context["orders"]
         if not retry:
             _state = {"status": "running", "run_id": run_id, "message": "Збираємо замовлення з таблиці «Відгуки 2026»…"}
-            orders, _, _ = _orders(since, until, False)
+            orders, source_stats, _ = _orders(since, until, False)
             context["orders"] = orders
+            context["source_stats"] = dict(source_stats)
             context["reviewed"] = {}
             context["failed"] = {}
             context["unknown"] = {}
@@ -138,6 +139,30 @@ def _run(login_map, run_id, retry=False):
                 }
 
         rows = _match_counts(orders, context["reviewed"], since, until)
+        source_stats = context.get("source_stats", {})
+        labels = {key[6:]: value for key, value in source_stats.items() if key.startswith("label:")}
+        tabs = {key[4:-10]: value for key, value in source_stats.items() if key.startswith("tab:") and key.endswith(":in_period")}
+        shop_source = {}
+        for (source_shop, _), entries in orders.items():
+            item_count = len(entries)
+            agreed_count = sum(1 for item in entries if item["label"] == "так")
+            bucket = shop_source.setdefault(source_shop, {"rows": 0, "agreed": 0})
+            bucket["rows"] += item_count
+            bucket["agreed"] += agreed_count
+        diagnostics = {
+            "source": {
+                "rows_seen": source_stats.get("rows_seen", 0),
+                "in_period": source_stats.get("in_period", 0),
+                "invalid_date": source_stats.get("invalid_date", 0),
+                "outside_period": source_stats.get("outside_period", 0),
+                "selected_rows": source_stats.get("selected", 0),
+                "missing_identity": source_stats.get("missing_identity", 0),
+                "excluded_shop_rows": source_stats.get("excluded_shop_rows", 0),
+                "labels": labels, "tabs": tabs,
+                "shops": [{"name": name, **values} for name, values in sorted(shop_source.items())],
+            },
+            "prom_by_shop": context.get("shop_stats", {}),
+        }
         total_agreed = sum(row["agreed"] for row in rows)
         total_left = sum(row["left"] for row in rows)
         failed = [{"name": name, "error": error} for name, error in sorted(context["failed"].items())]
@@ -158,6 +183,7 @@ def _run(login_map, run_id, retry=False):
             "checked_shops": len(context["reviewed"]), "total_shops": len(selected),
             "failed": failed, "unknown": unknown,
             "shop_stats": context.get("shop_stats", {}),
+            "diagnostics": diagnostics,
         }
     except Exception as exc:
         _state = {"status": "error", "run_id": run_id, "message": str(exc)[:300]}
