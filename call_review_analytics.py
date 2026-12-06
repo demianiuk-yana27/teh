@@ -47,8 +47,16 @@ def _orders(start,end,write=False):
         # C:I includes hidden and filtered rows: Sheets API reads them normally.
         rows=book.worksheet(tab).get("C:I")
         for number,row in enumerate(rows,1):
+            stats["rows_seen"]+=1
             cells=(row+[""]*7)[:7]
             created=parse_date(cells[0][:10]) if cells[0] else None
+            if not created:
+                stats["invalid_date"]+=1
+            elif not start<=created<=end:
+                stats["outside_period"]+=1
+            else:
+                stats["in_period"]+=1
+                stats["tab:"+tab+":in_period"]+=1
             shop=normalize_name(cells[1])
             # Diagnose missing Good Choice without exposing order or customer details.
             shop_key="".join(ch for ch in shop if ch.isalnum())
@@ -69,6 +77,7 @@ def _orders(start,end,write=False):
                 stats["missing_identity"]+=1
                 if not write:continue
             label=normalize_name(cells[6]) or "без мітки"
+            stats["label:"+label]+=1
             item={"tab":tab,"shop":shop,"order":order,"external_id":external_id,"created":created,
                   "label":label,"row":number}
             result[(shop,order or external_id)].append(item)
