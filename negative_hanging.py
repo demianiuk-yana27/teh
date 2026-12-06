@@ -250,6 +250,35 @@ def _collect(shop,account,earliest,progress=None,deadline=None,targets=None):
         else:raise ValueError("Prom: перевищено 200 сторінок")
     return found
 
+def _write_catalog_marks(results):
+    """Write only verified changes of the exact original opinion to column R."""
+    grouped=defaultdict(dict)
+    for result in results:
+        if not result.get("exact_review"):
+            continue
+        status=result.get("status")
+        if status=="відгук видалено":
+            label="видалений"
+        elif status=="оцінку змінено" and result.get("current_rating") in (3,4,5):
+            label=("редагували на 3 зірки" if result["current_rating"]==3
+                   else "редагували на 4/5 зірок")
+        else:
+            continue
+        grouped[result["tab"]][int(result["row"])]=label
+
+    if not grouped:
+        return 0
+    book=get_client().open_by_key(BOOK_ID)
+    written=0
+    for tab,marks in grouped.items():
+        sheet=book.worksheet(tab)
+        updates=[{"range":f"R{row}","values":[[label]]}
+                 for row,label in sorted(marks.items())]
+        sheet.batch_update(updates,value_input_option="RAW")
+        written+=len(updates)
+    return written
+
+
 def _worker(login_map,shop_book,run_id):
     global _state
     try:
@@ -329,17 +358,17 @@ def _worker(login_map,shop_book,run_id):
                          data.get(row["order_id"],[]) if data is not None and row["order_id"] else [])
                 # An order may have multiple product reviews: ambiguous matches are not classified.
                 if hit and hit.get("deleted"):
-                    results.append({**row,"current_rating":None,"status":"відгук видалено","link":hit["link"]})
+                    results.append({**row,"current_rating":None,"status":"відгук видалено","link":hit["link"],"exact_review":True})
                     continue
                 statuses={m.get("opinion_status") for m in matches if m.get("opinion_status")}
                 if statuses=={"відгук видалено"}:
-                    results.append({**row,"current_rating":None,"status":"відгук видалено","link":row["link"]})
+                    results.append({**row,"current_rating":None,"status":"відгук видалено","link":row["link"],"exact_review":bool(hit)})
                     continue
                 # An order can have multiple opinions over time. Without the original
                 # opinion ID, a different rating is not proof that it was edited.
                 if not hit and matches and any(m["rating"]!=row["original_rating"] for m in matches):
                     results.append({**row,"current_rating":None,"status":"не вдалося перевірити",
-                                    "link":row["link"],
+                                    "link":row["link"],"exact_review":False,
                                     "verification_note":"За замовленням знайдено іншу оцінку, але ID початкового відгуку невідомий"})
                     continue
                 unique={m["rating"] for m in matches}
@@ -349,10 +378,13 @@ def _worker(login_map,shop_book,run_id):
                 else:
                     current=next(iter(unique))
                     status="оцінку змінено" if current!=row["original_rating"] else "ще не редагували"
-                results.append({**row,"current_rating":current,"status":status,"link":hit["link"] if hit else row["link"]})
+                results.append({**row,"current_rating":current,"status":status,"link":hit["link"] if hit else row["link"],"exact_review":bool(hit)})
+        marked_count=_write_catalog_marks(results)
         counts=dict(Counter(r["status"] for r in results))
         _state={"status":"partial" if errors or counts.get("не вдалося перевірити") else "success",
-                "run_id":run_id,"message":"Перевірку завершено. Google-таблицю не змінено.",
+                "run_id":run_id,
+                "message":f"Перевірку завершено. Позначок у стовпчику R: {marked_count}.",
+                "marked_count":marked_count,
                 "total":len(results),"counts":counts,"results":results,
                 "unavailable_shops":errors,
                 "direct_resolved":direct_stats["resolved"],
