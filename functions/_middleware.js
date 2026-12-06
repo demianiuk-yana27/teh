@@ -70,8 +70,14 @@ export async function onRequest(context) {
   const publicAsset = path === '/login.html' || path === '/privacy.html' || /\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|json)$/i.test(path);
   if (!role && !publicAsset) return Response.redirect(new URL('/login.html', url), 302);
 
-  if (path.startsWith('/api/') && request.method !== 'GET' && request.method !== 'HEAD' && role !== 'boss') {
-    return Response.json({status:'forbidden', message:'Ця дія доступна лише для ролі «Крутий бос».'}, {status:403});
+  // Managers have read-only access. Block every browser-side write request,
+  // not only /api mutations: drafts and shared stores also have standalone routes.
+  // Machine-to-machine exceptions are handled above with their own credentials.
+  if (role === 'manager' && !['GET', 'HEAD'].includes(request.method)) {
+    return Response.json(
+      {status:'forbidden', message:'Перегляд доступний, але запуск процесів і будь-які зміни — лише для ролі «Крутий бос».'},
+      {status:403}
+    );
   }
 
   context.data.role = role;
