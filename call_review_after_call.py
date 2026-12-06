@@ -141,6 +141,9 @@ def _run(login_map, run_id, retry=False):
         rows = _match_counts(orders, context["reviewed"], since, until)
         source_stats = context.get("source_stats", {})
         labels = {key[6:]: value for key, value in source_stats.items() if key.startswith("label:")}
+        column_labels = {key[13:]: value for key, value in source_stats.items() if key.startswith("column_label:")}
+        column_nonempty = {key[16:]: value for key, value in source_stats.items() if key.startswith("column_nonempty:")}
+        column_other = {key[13:]: value for key, value in source_stats.items() if key.startswith("column_other:")}
         tabs = {key[4:-10]: value for key, value in source_stats.items() if key.startswith("tab:") and key.endswith(":in_period")}
         shop_source = {}
         for (source_shop, _), entries in orders.items():
@@ -159,6 +162,8 @@ def _run(login_map, run_id, retry=False):
                 "missing_identity": source_stats.get("missing_identity", 0),
                 "excluded_shop_rows": source_stats.get("excluded_shop_rows", 0),
                 "labels": labels, "tabs": tabs,
+                "column_labels": column_labels, "column_nonempty": column_nonempty,
+                "column_other": column_other,
                 "shops": [{"name": name, **values} for name, values in sorted(shop_source.items())],
             },
             "prom_by_shop": context.get("shop_stats", {}),
