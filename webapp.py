@@ -3543,6 +3543,10 @@ def buyer_questions_web_research():
 from call_review_analytics import register as _register_call_review_analytics
 _register_call_review_analytics(app, _positive_login_map)
 
+# Read-only verification of customers who agreed to leave a review after a call.
+from call_review_after_call import register as _register_call_review_after_call
+_register_call_review_after_call(app, _positive_login_map)
+
 # Date-scoped review verification with confirmed Sheets updates.
 from call_review_check import register as _register_call_review_check
 _register_call_review_check(app, _positive_login_map)
