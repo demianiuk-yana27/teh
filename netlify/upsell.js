@@ -116,8 +116,15 @@ function renderSearch(items){
  }
 }
 async function searchProducts(){
- const q=clean($("upsellSearch").value);if(!q){$("upsellSearchResults").replaceChildren();$("upsellItem").replaceChildren();return}
- try{const d=await api("/upsell/search?q="+encodeURIComponent(q));renderSearch(d.items||[])}catch(e){status(e.message,"error")}
+ const q=clean($("upsellSearch").value);
+ try{
+  const d=await api("/upsell/search?q="+encodeURIComponent(q));
+  renderSearch(d.items||[]);
+  const hint=$("upsellSearchHint");
+  if(hint)hint.textContent=q
+   ? "Результати пошуку за назвою або артикулом."
+   : "Показано перші "+(d.items||[]).length+" товарів каталогу. Введіть назву або артикул, щоб звузити пошук.";
+ }catch(e){status(e.message,"error")}
 }
 async function loadItem(sku){
  try{
@@ -145,5 +152,5 @@ async function init(){
 $("upsellFile")?.addEventListener("change",importFile);
 $("upsellImport")?.addEventListener("click",confirmImport);
 $("upsellSearch")?.addEventListener("input",()=>{clearTimeout(window.__upsellSearchTimer);window.__upsellSearchTimer=setTimeout(searchProducts,250)});
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{init().then(searchProducts)});else init().then(searchProducts);
 })();
