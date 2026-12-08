@@ -27,8 +27,25 @@ function parseWorkbook(file){
    const cost1=clean(r["Собівартість супутнього, грн"]),cost2=clean(r["Собівартість основного, грн"]);
    const parseCost=(v,label)=>{
     if(!v)return null;
-    const n=Number(v.replace(/\s/g,"").replace(",","."));
-    if(!Number.isFinite(n))throw Error("Некоректна собівартість («"+label+"») у рядку Excel "+(i+2)+".");
+    // Excel may return either a numeric value or a locale-formatted string:
+    // 2038.05, 2038,05, 2,038.05, 2.038,05, or 2 038,05.
+    let normalized=String(v).trim().replace(/[\s\u00A0\u202F]/g,"").replace(/[^0-9,.-]/g,"");
+    const comma=normalized.lastIndexOf(","), dot=normalized.lastIndexOf(".");
+    if(comma>=0&&dot>=0){
+     const decimal=comma>dot?",":".";
+     const thousands=decimal===","?".":",";
+     normalized=normalized.split(thousands).join("");
+     if(decimal===",")normalized=normalized.replace(",",".");
+    }else if(comma>=0){
+     // A single comma is the decimal separator; repeated groups of 3 are thousands.
+     const parts=normalized.split(",");
+     normalized=parts.length>2&&parts.slice(1).every(x=>x.length===3)?parts.join(""):parts.join(".");
+    }else if((normalized.match(/\./g)||[]).length>1){
+     const parts=normalized.split(".");
+     normalized=parts.slice(1).every(x=>x.length===3)?parts.join(""):parts.slice(0,-1).join("")+"."+parts.at(-1);
+    }
+    const n=Number(normalized);
+    if(!Number.isFinite(n))throw Error("Некоректна собівартість («"+label+"») у рядку Excel "+(i+2)+": «"+v+"».");
     return n;
    };
    rows.push({
