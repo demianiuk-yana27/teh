@@ -218,13 +218,17 @@ def register_upsell_routes(app, get_client: Callable):
                 needed = len(rows) + 1
                 if ws.row_count < needed:
                     ws.add_rows(needed - ws.row_count)
-                # One atomic Sheets values update replaces the previous catalogue.
-                ws.clear()
+                # Write the complete new data first. A failed update leaves the
+                # previous catalogue intact; only after success remove any old tail.
+                previous_values = ws.get_all_values()
+                previous_last_row = len(previous_values)
                 ws.update(
                     range_name=f"A1:M{needed}",
                     values=[HEADERS] + [_as_sheet_row(row) for row in rows],
                     value_input_option="RAW",
                 )
+                if previous_last_row > needed:
+                    ws.batch_clear([f"A{needed + 1}:M{previous_last_row}"])
                 _cache.update(at=0.0, rows=None)
                 _staging.pop(upload_id, None)
             except Exception as exc:
