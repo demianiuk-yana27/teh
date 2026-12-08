@@ -15,7 +15,8 @@
     "/prom-session-transfer",
     "/prom-session-migrate",
     "/questions/*",
-    "/positive/*"
+    "/positive/*",
+    "/upsell/*"
   ],
   "exclude": []
 }
