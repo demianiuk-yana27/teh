@@ -7,10 +7,8 @@ from flask import jsonify, render_template_string, request
 import app as legacy
 from negative_reviews import run_analytics, run_order_review_check
 from review_export import run_review_export
-from upsell_storage import register_upsell_routes
 
 app = legacy.app
-register_upsell_routes(app, legacy.get_gspread_client)
 
 @app.route("/healthz", methods=["GET"])
 def render_healthz():
