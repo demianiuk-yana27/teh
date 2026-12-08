@@ -1691,7 +1691,10 @@ s = s.replace('</body>', "\n<script>\n(function(){\n const $=id=>document.getEle
 
 # Curated complementary products: dedicated search and boss-only Excel import.
 if 'data-view="upsell"' not in s:
-    s = s.replace('</aside>', '<div class="navitem" data-view="upsell">🧩 Супутні товари</div></aside>', 1)
+    _database_anchor = '<div class="sub" data-view="scripts">💬 Скрипти</div>'
+    if s.count(_database_anchor) != 1:
+        raise SystemExit('Upsell: database navigation anchor missing or ambiguous')
+    s = s.replace(_database_anchor, _database_anchor + '<div class="sub" data-view="upsell">🧩 Супутні</div>', 1)
 if 'id="upsell"' not in s:
     upsell_html = """<section class="view" id="upsell">
 <div class="pagehead"><div class="pageicon">🧩</div><div><h2>Супутні товари</h2><p>Каталог ручного підбору: основний товар та його повні пари.</p></div></div>
