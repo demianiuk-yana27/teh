@@ -6,7 +6,7 @@ const num=(v)=>{
   return Number.isFinite(n)?n:null;
 };
 async function schema(db){
-  await db.exec(`
+  await db.prepare(`
     CREATE TABLE IF NOT EXISTS upsell_pairs(
       row_index INTEGER PRIMARY KEY,
       primary_sku TEXT NOT NULL,
@@ -23,9 +23,11 @@ async function schema(db){
       primary_url TEXT,
       primary_cost REAL,
       imported_at TEXT DEFAULT CURRENT_TIMESTAMP
-    );
-    CREATE INDEX IF NOT EXISTS idx_upsell_primary_sku ON upsell_pairs(primary_sku);
-    CREATE INDEX IF NOT EXISTS idx_upsell_primary_title ON upsell_pairs(primary_title);
+    )
+  `).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_upsell_primary_sku ON upsell_pairs(primary_sku)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_upsell_primary_title ON upsell_pairs(primary_title)").run();
+  await db.prepare(`
     CREATE TABLE IF NOT EXISTS upsell_staging(
       upload_id TEXT NOT NULL,
       row_index INTEGER NOT NULL,
@@ -44,9 +46,9 @@ async function schema(db){
       primary_cost REAL,
       created_at TEXT DEFAULT CURRENT_TIMESTAMP,
       PRIMARY KEY(upload_id,row_index)
-    );
-    CREATE INDEX IF NOT EXISTS idx_upsell_staging_upload ON upsell_staging(upload_id);
-  `);
+    )
+  `).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_upsell_staging_upload ON upsell_staging(upload_id)").run();
 }
 function normalize(row,index){
   const primarySku=clean(row.primary_sku,120),relatedSku=clean(row.related_sku,120);
