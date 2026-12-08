@@ -77,7 +77,6 @@ export async function onRequest({request,env,data}){
     }
     if(request.method==="GET"&&action==="search"){
       const q=clean(url.searchParams.get("q"),120);
-      if(!q)return json({items:[],total:0});
       const like="%"+q+"%";
       const result=await db.prepare("SELECT p.primary_sku AS sku, p.primary_title AS title, p.primary_photo AS photo, p.primary_url AS url, p.primary_cost AS cost, (SELECT COUNT(*) FROM upsell_pairs x WHERE x.primary_sku=p.primary_sku) AS related_count FROM upsell_pairs p JOIN (SELECT primary_sku, MIN(row_index) AS first_row FROM upsell_pairs WHERE primary_sku LIKE ? OR primary_title LIKE ? GROUP BY primary_sku) q ON q.primary_sku=p.primary_sku AND q.first_row=p.row_index ORDER BY p.primary_title LIMIT 50").bind(like,like).all();
       return json({items:result.results||[],total:(result.results||[]).length});
