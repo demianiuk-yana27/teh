@@ -78,11 +78,11 @@ async function confirmImport(){
  try{
   for(let i=0;i<state.rows.length;i+=100){
    const chunk=state.rows.slice(i,i+100);
-   await api("/upsell/import/chunk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({upload_id:state.uploadId,start_index:i,rows:chunk})});
+   await api("/api/upsell/import/chunk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({upload_id:state.uploadId,start_index:i,rows:chunk})});
    status("Завантажуємо файл на сайт: "+Math.min(i+chunk.length,state.rows.length)+" із "+state.rows.length+" пар…","running");
   }
   status("Файл завантажено. Перевіряємо цілісність і замінюємо каталог…","running");
-  const result=await api("/upsell/import/commit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({upload_id:state.uploadId,expected_rows:state.rows.length})});
+  const result=await api("/api/upsell/import/commit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({upload_id:state.uploadId,expected_rows:state.rows.length})});
   status("✅ "+result.message+" Основних товарів: "+result.products+". Повних пар: "+result.pairs+".","success");
   state.rows=[];$("upsellFile").value="";$("upsellPreview").replaceChildren();$("upsellImport").hidden=true;
   await searchProducts();
@@ -100,11 +100,11 @@ function renderSearch(items){
 }
 async function searchProducts(){
  const q=clean($("upsellSearch").value);if(!q){$("upsellSearchResults").replaceChildren();$("upsellItem").replaceChildren();return}
- try{const d=await api("/upsell/search?q="+encodeURIComponent(q));renderSearch(d.items||[])}catch(e){status(e.message,"error")}
+ try{const d=await api("/api/upsell/search?q="+encodeURIComponent(q));renderSearch(d.items||[])}catch(e){status(e.message,"error")}
 }
 async function loadItem(sku){
  try{
-  const d=await api("/upsell/item?sku="+encodeURIComponent(sku)),p=d.primary,box=$("upsellItem");box.replaceChildren();
+  const d=await api("/api/upsell/item?sku="+encodeURIComponent(sku)),p=d.primary,box=$("upsellItem");box.replaceChildren();
   const primary=document.createElement("div");primary.style.cssText="display:flex;gap:18px;align-items:flex-start;padding:18px;background:#f4f8ff;border:1px solid #d7e5f8;border-radius:14px;margin:14px 0";
   if(p.photo){const img=document.createElement("img");img.src=p.photo;img.alt=p.title||"";img.loading="lazy";img.style.cssText="width:130px;height:130px;object-fit:contain;background:white;border-radius:10px";primary.append(img)}
   const info=document.createElement("div");info.innerHTML="<h3 style='margin:0 0 8px'>"+esc(p.title)+"</h3><p>Артикул: <strong>"+esc(p.sku)+"</strong></p><p>Собівартість: <strong>"+money(p.cost)+"</strong></p>"+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Відкрити товар ↗</a>':'<span>Посилання відсутнє</span>');primary.append(info);
@@ -121,7 +121,7 @@ async function init(){
  try{const auth=await api("/auth/me");state.role=auth.role;
   if(state.role!=="boss"){$("upsellAdmin").hidden=true;$("upsellReadOnly").textContent="Перегляд каталогу доступний. Завантаження та повне оновлення — лише для керівника."}
   else $("upsellAdmin").hidden=false;
-  const count=await api("/upsell/stats");
+  const count=await api("/api/upsell/stats");
   $("upsellCatalogueInfo").textContent=count.pairs?"У каталозі "+count.products+" основних товарів і "+count.pairs+" повних пар.":"Каталог поки порожній — завантажте Excel-файл.";
  }catch(e){$("upsellCatalogueInfo").textContent="Каталог поки не завантажено або база даних недоступна: "+e.message}
 }
