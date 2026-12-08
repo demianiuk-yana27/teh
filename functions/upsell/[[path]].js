@@ -69,11 +69,15 @@ export async function onRequest({request,env,data}){
   try{
     await schema(db);
     await db.prepare("DELETE FROM upsell_staging WHERE created_at < datetime('now','-1 day')").run();
+    if(request.method==="GET"&&action==="stats"){
+      const stats=await db.prepare("SELECT COUNT(*) AS pairs, COUNT(DISTINCT primary_sku) AS products FROM upsell_pairs").first();
+      return json({pairs:Number(stats?.pairs||0),products:Number(stats?.products||0)});
+    }
     if(request.method==="GET"&&action==="search"){
       const q=clean(url.searchParams.get("q"),120);
       if(!q)return json({items:[],total:0});
       const like="%"+q+"%";
-      const result=await db.prepare("SELECT primary_sku AS sku, MAX(primary_title) AS title, MAX(primary_photo) AS photo, MAX(primary_url) AS url, MAX(primary_cost) AS cost, COUNT(*) AS related_count FROM upsell_pairs WHERE primary_sku LIKE ? OR primary_title LIKE ? GROUP BY primary_sku ORDER BY title LIMIT 50").bind(like,like).all();
+      const result=await db.prepare("SELECT p.primary_sku AS sku, p.primary_title AS title, p.primary_photo AS photo, p.primary_url AS url, p.primary_cost AS cost, (SELECT COUNT(*) FROM upsell_pairs x WHERE x.primary_sku=p.primary_sku) AS related_count FROM upsell_pairs p JOIN (SELECT primary_sku, MIN(row_index) AS first_row FROM upsell_pairs WHERE primary_sku LIKE ? OR primary_title LIKE ? GROUP BY primary_sku) q ON q.primary_sku=p.primary_sku AND q.first_row=p.row_index ORDER BY p.primary_title LIMIT 50").bind(like,like).all();
       return json({items:result.results||[],total:(result.results||[]).length});
     }
     if(request.method==="GET"&&action==="item"){
