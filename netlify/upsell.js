@@ -121,8 +121,8 @@ async function init(){
  try{const auth=await api("/auth/me");state.role=auth.role;
   if(state.role!=="boss"){$("upsellAdmin").hidden=true;$("upsellReadOnly").textContent="Перегляд каталогу доступний. Завантаження та повне оновлення — лише для керівника."}
   else $("upsellAdmin").hidden=false;
-  const count=await api("/upsell/search?q=a"); // Confirms that the catalogue endpoint and D1 are available.
-  $("upsellCatalogueInfo").textContent=count.total?"Каталог завантажено. Знайдено "+count.total+" товарів за тестовим пошуком.":"Каталог поки порожній — завантажте Excel-файл.";
+  const count=await api("/upsell/stats");
+  $("upsellCatalogueInfo").textContent=count.pairs?"У каталозі "+count.products+" основних товарів і "+count.pairs+" повних пар.":"Каталог поки порожній — завантажте Excel-файл.";
  }catch(e){$("upsellCatalogueInfo").textContent="Каталог поки не завантажено або база даних недоступна: "+e.message}
 }
 $("upsellFile")?.addEventListener("change",importFile);
