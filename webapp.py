@@ -263,7 +263,8 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
                 destination_spreadsheet_id="16BqyyMUyTNiQaibRVyd-qXzo_XdAzxCvURPfBtGoiJg",
                 login_map=login_map, progress_callback=update_shop_progress,
                 shop_worksheet=(_NEW_NEGATIVE_SHOPS_TAB if process_name == "new-shops" else _NEGATIVE_SHOPS_TAB),
-                retry_shop_ids=retry_shop_ids, links_only=False)
+                retry_shop_ids=retry_shop_ids, links_only=False,
+                excluded_shop_names=("Velora",) if process_name == "new-shops" else ())
             message = (
                 "✅ Результат вигрузки. "
                 f"Знайдено: компанія — {result['collected_company']}, товари — {result['collected_product']}; "
