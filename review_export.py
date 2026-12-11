@@ -321,7 +321,7 @@ def _repair_links(book, sheet_name, reviews):
         count+=1
     return count
 
-def run_review_export(spreadsheet_id, since, until="", destination_spreadsheet_id=None, login_map=None, progress_callback=None, shop_worksheet="Список магазинів", retry_shop_ids=None, links_only=False):
+def run_review_export(spreadsheet_id, since, until="", destination_spreadsheet_id=None, login_map=None, progress_callback=None, shop_worksheet="Список магазинів", retry_shop_ids=None, links_only=False, excluded_shop_names=None):
     if not parse_date(since):
         raise ValueError("Некоректна дата початку вигрузки відгуків.")
     if until and not parse_date(until):
@@ -333,6 +333,9 @@ def run_review_export(spreadsheet_id, since, until="", destination_spreadsheet_i
     book = client.open_by_key(destination_spreadsheet_id or spreadsheet_id)
     sheet_names = {kind: _sheet_name(book, kind) for kind in REVIEW_URLS}
     shops = load_active_shops(spreadsheet_id, shop_worksheet)
+    excluded_names = {normalize_name(name) for name in (excluded_shop_names or [])}
+    if excluded_names:
+        shops = [shop for shop in shops if normalize_name(shop.name) not in excluded_names]
     if retry_shop_ids is not None:
         allowed = {str(value) for value in retry_shop_ids}
         shops = [shop for shop in shops if str(shop.id) in allowed]
