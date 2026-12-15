@@ -2705,8 +2705,15 @@ def buyer_questions_shops_batch():
                     switched = exc
                 with switched:
                     location = switched.headers.get("Location", "")
-                    if switched.status not in (301, 302, 303) or not (
+                    # Keep redirect diagnostics useful without logging query strings or tokens.
+                    from urllib.parse import urlsplit
+                    location_parts = urlsplit(location)
+                    location_hint = ((location_parts.netloc or "my.prom.ua") + location_parts.path
+                                     if location else "відсутній")
+                    switch_status = getattr(switched, "status", None) or getattr(switched, "code", None)
+                    if switch_status not in (301, 302, 303) or not (
                             location.startswith("/cms") or location.startswith("https://my.prom.ua/cms")):
+                        last_reason = "sign-to HTTP " + str(switch_status) + "; Location " + location_hint
                         continue
                 last_stage = "читання запитань"
                 url = ("https://my.prom.ua/cms/questions/context?page=" + str(page) +
