@@ -14,7 +14,7 @@ _MAX_PAGES = 1000
 
 
 def _clean(value):
-    return re.sub(r"\\s+", " ", html.unescape(str(value or ""))).strip()
+    return re.sub(r"\s+", " ", html.unescape(str(value or ""))).strip()
 
 
 def _date(value):
@@ -86,19 +86,19 @@ def _offer_rows(raw, shop_id, since, until):
         if not title or "промокод" not in _clean(cells[type_i]["text"]).casefold():
             continue
         start_text = _clean(cells[start_i]["text"])
-        mdate = re.search(r"(\\d{1,2}\\.\\d{1,2}\\.\\d{4}|\\d{4}-\\d{2}-\\d{2})", start_text)
+        mdate = re.search(r"(\d{1,2}\.\d{1,2}\.\d{4}|\d{4}-\d{2}-\d{2})", start_text)
         created = _date(mdate.group(1)) if mdate else _date(start_text)
         if not created or not since <= created <= until:
             continue
-        use_match = re.search(r"\\d+", _clean(cells[usage_i]["text"]))
+        use_match = re.search(r"\d+", _clean(cells[usage_i]["text"]))
         if not use_match:
             raise ValueError("Не вдалося прочитати «Використання» для акції «" + title[:80] + "».")
         usage = int(use_match.group())
         description = _clean(title_cell["text"]).replace(title, " ", 1).strip()
         details = description + " " + " ".join(_clean(c["text"]) for c in cells)
-        amount_match = re.search(r"знижк[а-яіїєґ]*\\s*:?\\s*([0-9][0-9\\s]*(?:[.,][0-9]{1,2})?)\\s*(?:₴|грн\\.?|uah)", details, re.I)
+        amount_match = re.search(r"знижк[а-яіїєґ]*\s*:?\s*([0-9][0-9\s]*(?:[.,][0-9]{1,2})?)\s*(?:₴|грн\.?|uah)", details, re.I)
         if not amount_match:
-            amount_match = re.search(r"знижк[а-яіїєґ]*\\s*:?\\s*([0-9][0-9\\s]*(?:[.,][0-9]{1,2})?)", details, re.I)
+            amount_match = re.search(r"знижк[а-яіїєґ]*\s*:?\s*([0-9][0-9\s]*(?:[.,][0-9]{1,2})?)", details, re.I)
         amount = float(amount_match.group(1).replace(" ", "").replace(",", ".")) if amount_match else None
         normalized = re.sub(r"[^a-zа-яіїєґ0-9]", "", title.casefold())
         category = "negative" if normalized.startswith("негативні") else ("tech" if "техвідділ" in normalized else "other")
