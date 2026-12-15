@@ -1661,7 +1661,8 @@ window.runSimpleParcels=async function(){
 
 
 # Isolated temporary technical tools.
-s = s.replace('</aside>', '<div class="navitem">🧰 Тимчасовий технічний розділ</div><div class="sub" data-view="temporary-positive-export">• Вивантаження позитивних відгуків</div><div class="sub" data-view="temporary-after-call-reviews">• Відгуки після дзвінка</div></aside>', 1)
+s = s.replace('</aside>', '<div class="navitem">🧰 Тимчасовий технічний розділ</div><div class="sub" data-view="temporary-positive-export">• Вивантаження позитивних відгуків</div><div class="sub" data-view="temporary-after-call-reviews">• Відгуки після дзвінка</div><div class="sub" data-view="temporary-promo-usage">• Підрахунок використання промокодів</div></aside>', 1)
+s = s.replace('</main>', '<section class="view" id="temporary-promo-usage"><div class="pagehead"><div class="pageicon">🎟️</div><div><h2>Підрахунок використання промокодів</h2><p>Кількість і суми промокодів «Негативні» та «Техвідділ» за датою старту. Перевіряються активні магазини зі списку «Позитивні відгуки».</p></div></div><div class="card"><div class="positive-toolbar"><div class="positive-date"><label for="promoUsageSince">Дата старту — від</label><input type="date" id="promoUsageSince"></div><div class="positive-date"><label for="promoUsageUntil">Дата старту — до</label><input type="date" id="promoUsageUntil"></div><button class="run" type="button" id="promoUsageRun">🎟️ Порахувати промокоди</button></div><div class="status" id="promoUsageStatus" role="status" aria-live="polite">Готово до запуску.</div><div id="promoUsageProgress" style="margin-top:10px;color:#64748b"></div><div id="promoUsageResults" style="margin-top:18px"></div></div></section></main>', 1)
 s = s.replace('</main>', '''<section class="view" id="temporary-after-call-reviews"><div class="pagehead"><div class="pageicon">📞</div><div><h2>Відгуки після дзвінка</h2><p>Кількість клієнтів із міткою «так» у таблиці «Відгуки 2026» та фактичні відгуки, знайдені на Prom.</p></div></div><div class="card"><div class="control"><label for="afterCallSince">Дата створення замовлення — від</label><input type="date" id="afterCallSince"></div><div class="control"><label for="afterCallUntil">До</label><input type="date" id="afterCallUntil"></div><button class="run" type="button" id="afterCallRun">🔎 Перевірити відгуки після дзвінка</button><button class="run" type="button" id="afterCallRetry" disabled>🔁 Перевірити невдалі</button><div class="status" id="afterCallStatus" role="status" aria-live="polite">Готово до запуску.</div><div id="afterCallResults" style="margin-top:16px"></div><div id="afterCallFailures" style="margin-top:12px"></div><div id="afterCallDiagnostics"></div></div></section><section class="view" id="temporary-positive-export"><div class="pagehead"><div class="pageicon">🧰</div><div><h2>Тимчасовий технічний розділ — Вивантаження позитивних відгуків</h2><p>Відгуки про компанію та товар, 4–5 зірок, лише з текстом покупця.</p></div></div><div class="card"><div class="control"><label>Дата від</label><input type="date" id="tempPositiveSince"></div><div class="control"><label>Дата до</label><input type="date" id="tempPositiveUntil"></div><button class="run" type="button" id="tempPositiveRun">Вивантажити відгуки</button><button class="run" type="button" id="tempPositiveRetry" disabled>Повторити невдалі магазини</button><div class="status" id="tempPositiveStatus">Готово до запуску.</div><pre id="tempPositiveFailed" style="white-space:pre-wrap"></pre><a href="https://docs.google.com/spreadsheets/d/1oTIkbR8PHpoK-SW3Dxa6T2MhWSYqkb_tuXgV9fw51VU/edit" target="_blank" rel="noopener">Таблиця результатів</a></div></section>'''+'</main>',1)
 s = s.replace('</body>', r'''<script>
 (function(){
@@ -1717,6 +1718,39 @@ if 'id="upsell"' not in s:
     s = s.replace('</main>', upsell_html + '</main>', 1)
 if 'src="upsell.js"' not in s:
     s = s.replace('</body>', '<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="upsell.js?v=1"></script></body>', 1)
+
+s = s.replace('</body>', \`<script>
+(function(){
+ const $=id=>document.getElementById(id), run=$('promoUsageRun'), status=$('promoUsageStatus'), progress=$('promoUsageProgress'), results=$('promoUsageResults');
+ if(!run)return;
+ let busy=false;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const num=v=>Number(v||0).toLocaleString('uk-UA',{maximumFractionDigits:2});
+ const money=v=>num(v)+' грн';
+ function table(title,category,shops,aggregate,all){
+  const values=aggregate?.[category]||{}, total=aggregate?.totals?.[category]||{};
+  const rows=all.map(shop=>{
+   const x=values[shop.id]||{};
+   return '<tr><td>'+esc(shop.name)+'</td><td>'+num(x.offered)+'</td><td>'+num(x.used)+'</td><td>'+money(x.offered_amount)+'</td><td>'+money(x.used_amount)+'</td>'+(x.amount_missing?'<td>'+num(x.amount_missing)+'</td>':'<td>0</td>')+'</tr>';
+  }).join('');
+  return '<h3 style="margin:22px 0 10px">'+title+'</h3><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;background:#fff;font-size:13px"><thead><tr>'+['Магазин','Надано, шт.','Використано, шт.','Сума наданих','Сума використаних','Без суми'].map(x=>'<th style="text-align:left;padding:10px;border-bottom:2px solid #dce6f3;white-space:nowrap">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows+'<tr style="font-weight:800;background:#f1f6ff"><td>РАЗОМ</td><td>'+num(total.offered)+'</td><td>'+num(total.used)+'</td><td>'+money(total.offered_amount)+'</td><td>'+money(total.used_amount)+'</td><td>'+num(total.amount_missing)+'</td></tr></tbody></table></div>';
+ }
+ function render(d){
+  if(!d.aggregate)return;
+  const shops=d.shops||[];
+  results.innerHTML='<p><b>Період дати старту:</b> '+esc(d.since)+' — '+esc(d.until)+'</p>'+table('⭐ Негативні відгуки','negative',shops,d.aggregate)+table('🛠️ Техвідділ','tech',shops,d.aggregate);
+  if(d.amount_missing)results.innerHTML+='<p style="color:#9a6418">⚠️ Для '+num(d.amount_missing)+' промокодів не вдалося визначити суму знижки з опису. Їх кількість врахована, сума — ні.</p>';
+  if(d.unknown_count)results.innerHTML+='<details style="margin-top:14px"><summary>Акції, які не потрапили до двох категорій: '+num(d.unknown_count)+'</summary><ul>'+((d.unknown_examples||[]).map(x=>'<li>'+esc(x.shop)+': '+esc(x.title)+'</li>').join(''))+'</ul></details>';
+  if((d.failed||[]).length)results.innerHTML+='<h3>Не вдалося перевірити</h3><ul>'+d.failed.map(x=>'<li>'+esc(x.name)+': '+esc(x.error)+'</li>').join('')+'</ul>';
+ }
+ async function getStatus(){const d=await jf('/api/temporary/promo-usage/status',{cache:'no-store'});if(d.status==='running'){status.textContent='⏳ '+(d.message||'Перевірка триває…');progress.textContent='Магазин '+(d.current||0)+' з '+(d.total||0); }else{status.textContent=(d.status==='success'?'✅ ':d.status==='partial'?'⚠️ ':d.status==='error'?'❌ ':'')+(d.message||'Готово до запуску.');progress.textContent=d.total?'Перевірено магазинів: '+d.current+' з '+d.total:'';render(d);}return d;}
+ async function start(){if(busy)return;const since=$('promoUsageSince').value,until=$('promoUsageUntil').value;if(!since||!until||since>until){status.textContent='❌ Оберіть коректний період дат.';return;}busy=true;run.disabled=true;results.innerHTML='';status.textContent='⏳ Запускаємо перевірку активних магазинів…';try{const d=await jf('/api/temporary/promo-usage/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({since,until})});if(d.status!=='started')throw Error(d.message||'Не вдалося запустити');while(true){await new Promise(r=>setTimeout(r,3000));const s=await getStatus();if(s.run_id===d.run_id&&s.status!=='running')break;}}catch(e){status.textContent='❌ '+e.message;}finally{busy=false;run.disabled=false;}}
+ run.addEventListener('click',start);
+ const now=new Date(),first=new Date(now.getFullYear(),now.getMonth(),1),iso=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day;};
+ $('promoUsageSince').value=iso(first);$('promoUsageUntil').value=iso(now);
+ getStatus().catch(e=>status.textContent='❌ '+e.message);
+})();
+</script>\`+'</body>',1)
 
 p.write_text(s, encoding='utf-8')
 print('Cloudflare frontend validated; training, database and role access views are ready.')
