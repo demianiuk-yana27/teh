@@ -1729,7 +1729,7 @@ s = s.replace('</body>', r'''<script>
  const money=v=>num(v)+' грн';
  function table(title,category,shops,aggregate){
   const values=aggregate?.[category]||{}, total=aggregate?.totals?.[category]||{};
-  const rows=all.map(shop=>{
+  const rows=shops.map(shop=>{
    const x=values[shop.id]||{};
    return '<tr><td>'+esc(shop.name)+'</td><td>'+num(x.offered)+'</td><td>'+num(x.used)+'</td><td>'+money(x.offered_amount)+'</td><td>'+money(x.used_amount)+'</td>'+(x.amount_missing?'<td>'+num(x.amount_missing)+'</td>':'<td>0</td>')+'</tr>';
   }).join('');
