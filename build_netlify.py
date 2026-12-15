@@ -1719,7 +1719,7 @@ if 'id="upsell"' not in s:
 if 'src="upsell.js"' not in s:
     s = s.replace('</body>', '<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="upsell.js?v=1"></script></body>', 1)
 
-s = s.replace('</body>', \`<script>
+s = s.replace('</body>', r'''<script>
 (function(){
  const $=id=>document.getElementById(id), run=$('promoUsageRun'), status=$('promoUsageStatus'), progress=$('promoUsageProgress'), results=$('promoUsageResults');
  if(!run)return;
@@ -1750,7 +1750,7 @@ s = s.replace('</body>', \`<script>
  $('promoUsageSince').value=iso(first);$('promoUsageUntil').value=iso(now);
  getStatus().catch(e=>status.textContent='❌ '+e.message);
 })();
-</script>\`+'</body>',1)
+</script>''' + '</body>',1)
 
 p.write_text(s, encoding='utf-8')
 print('Cloudflare frontend validated; training, database and role access views are ready.')
