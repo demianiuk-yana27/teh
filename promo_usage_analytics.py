@@ -237,10 +237,10 @@ def register(app, shops_fn, mapping_fn):
         body = request.get_json(silent=True) or {}
         try:
             start, end = date.fromisoformat(body.get("since", "")), date.fromisoformat(body.get("until", ""))
-            if start > end or end > date.today() or (end-start).days > 730:
+            if start > end:
                 raise ValueError()
         except (ValueError, TypeError):
-            return jsonify({"status": "error", "message": "Оберіть коректний період (до 731 дня, не пізніше сьогодні)."}), 400
+            return jsonify({"status": "error", "message": "Оберіть коректний період дат."}), 400
         if not _run_lock.acquire(False):
             return jsonify({"status": "busy", "message": "Підрахунок промокодів уже виконується."}), 409
         run_id = uuid.uuid4().hex
