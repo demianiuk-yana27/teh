@@ -115,6 +115,9 @@ def _fetch_page(opener, page):
     with opener.open(req, timeout=25) as response:
         if response.status != 200:
             raise ValueError("Prom HTTP " + str(response.status))
+        final_url = urlsplit(response.geturl())
+        if final_url.netloc != "my.prom.ua" or not final_url.path.startswith("/cms/special_offer"):
+            raise ValueError("Prom перенаправив на сторінку входу — оновіть cookies.")
         raw = response.read(2500001)
     if len(raw) > 2500000:
         raise ValueError("Сторінка Prom завелика.")
