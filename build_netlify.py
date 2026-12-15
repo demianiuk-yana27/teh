@@ -313,7 +313,7 @@ questions_script = """<script>
    if(loading)return;
    loading=true;el('buyerLoadBtn').disabled=true;
    const status=el('buyerQuestionsStatus');status.textContent='⏳ Збираємо запитання…';
-   questions=[];failures=0;const seen=new Set();let shops=0;
+   questions=[];failures=0;const seen=new Set();let shops=0;const failureDetails=[];
    const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    try{
      for(let offset=0;offset<150;offset++){
@@ -378,7 +378,10 @@ questions_script = """<script>
        }
        if(data.done)break;
        shops++;
-       if(data.status!=='ok')failures++;
+       if(data.status!=='ok'){
+         failures++;
+         failureDetails.push({shop:data.shop_name||('магазин №'+(offset+1)),stage:data.stage||'невідомий етап',reason:data.reason||data.error||data.message||data.status});
+       }
        for(const q of data.questions||[]){
          const id=key(q);if(seen.has(id))continue;
          seen.add(id);questions.push(q);
@@ -387,7 +390,11 @@ questions_script = """<script>
        if(shops>=data.total_shops)break;
        await sleep(1800);
      }
-     status.textContent='✅ Магазинів: '+shops+'; запитань: '+questions.length+'; неповних перевірок: '+failures+'.';
+     const diagnostic=failureDetails.length
+       ? '\\nПричини: '+[...new Set(failureDetails.map(x=>x.stage+' — '+x.reason))].slice(0,4).join('; ')
+         +'\\nПриклади магазинів: '+failureDetails.slice(0,5).map(x=>x.shop).join(', ')
+       : '';
+     status.textContent=(failures?'⚠️':'✅')+' Магазинів: '+shops+'; запитань: '+questions.length+'; неповних перевірок: '+failures+'.'+diagnostic;
    }catch(e){status.textContent='⚠️ Збір перервано: '+e.message+'. Завантажено '+questions.length+' запитань.'}
    finally{renderQuestions();loading=false;el('buyerLoadBtn').disabled=false}
  };
