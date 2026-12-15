@@ -1,162 +1,163 @@
-"""Read-only Prom promo-code usage analytics across active shops."""
-import html, re, threading, uuid
+"""Read-only Prom promo-code usage analytics via Prom GraphQL."""
+import json, re, threading, uuid, urllib.request, urllib.error, time, random
 from datetime import date, datetime
-from html.parser import HTMLParser
-from urllib.parse import urljoin, urlsplit, parse_qs
+from urllib.parse import urlsplit
 from flask import jsonify, request
 from negative_review_api import _switch
 
 _run_lock = threading.Lock()
 _state_lock = threading.Lock()
 _state = {"status": "idle", "failed": [], "results": []}
-_BASE = "https://my.prom.ua/cms/special_offer?page={page}&per_page=100"
+_GRAPHQL_URL = "https://accio.prom.ua/graphql"
 _MAX_PAGES = 1000
-
-
-def _clean(value):
-    return re.sub(r"\s+", " ", html.unescape(str(value or ""))).strip()
+_QUERY = """query specialOffersListQuery($companyId: Int!, $filters: SpecialOfferFilters, $page: Int!, $perPage: Int!) {
+  specialOffers(companyId: $companyId, filters: $filters, page: $page, perPage: $perPage) {
+    total
+    pages
+    specialOffers {
+      id
+      name
+      type
+      status
+      promocode
+      discountAmount
+      discountType
+      dateStart
+      dateEnd
+      applyMinOrderTotal
+      applyWithDiscount
+      applyForWholesale
+      maxUseAmount
+      currentUseAmount
+      productIds
+      groupIds
+    }
+  }
+}"""
 
 
 def _date(value):
-    value = _clean(value)
-    for fmt in ("%d.%m.%Y", "%d.%m.%y", "%Y-%m-%d"):
+    value = str(value or "").strip()
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).date()
+    except ValueError:
+        pass
+    for fmt in ("%Y-%m-%d", "%d.%m.%Y", "%Y-%m-%dT%H:%M:%S"):
         try:
-            return datetime.strptime(value, fmt).date()
-        except (ValueError, TypeError):
+            return datetime.strptime(value[:19], fmt).date()
+        except ValueError:
             pass
     return None
 
 
-class _Parser(HTMLParser):
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.rows, self.links, self.row, self.cell, self.anchor = [], [], None, None, None
-        self.headers = []
-
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == "tr":
-            self.row = []
-        elif self.row is not None and tag in ("td", "th"):
-            self.cell = {"text": "", "anchors": []}
-            self.row.append(self.cell)
-        elif tag == "a":
-            href = attrs.get("href", "")
-            if href:
-                self.links.append(href)
-            if self.cell is not None:
-                self.anchor = {"text": "", "href": href}
-                self.cell["anchors"].append(self.anchor)
-
-    def handle_endtag(self, tag):
-        if tag == "a":
-            self.anchor = None
-        elif tag in ("td", "th"):
-            self.cell = None
-        elif tag == "tr":
-            if self.row:
-                values = [_clean(c["text"]) for c in self.row]
-                if any("назва акц" in v.casefold() for v in values):
-                    self.headers = values
-                elif any(values):
-                    self.rows.append(self.row)
-            self.row = self.cell = None
-
-    def handle_data(self, data):
-        if self.cell is not None:
-            self.cell["text"] += data
-            if self.anchor is not None:
-                self.anchor["text"] += data
+def _category(name):
+    normalized = re.sub(r"[^a-zа-яіїєґ0-9]", "", str(name or "").casefold())
+    if normalized.startswith("негативні"):
+        return "negative"
+    if "техвідділ" in normalized:
+        return "tech"
+    return "other"
 
 
-def _offer_rows(raw, shop_id, since, until):
-    parser = _Parser()
-    parser.feed(raw)
-    headers = [x.casefold() for x in parser.headers]
-    def col(needle, fallback):
-        return next((i for i, v in enumerate(headers) if needle in v), fallback)
-    name_i, type_i = col("назва акц", 1), col("тип акц", 2)
-    usage_i, start_i = col("використ", 4), col("дата старт", 5)
-    output = []
-    for cells in parser.rows:
-        if len(cells) <= max(name_i, type_i, usage_i, start_i):
-            continue
-        title_cell = cells[name_i]
-        title = _clean(" ".join(a["text"] for a in title_cell["anchors"] if _clean(a["text"])))
-        if not title or "промокод" not in _clean(cells[type_i]["text"]).casefold():
-            continue
-        start_text = _clean(cells[start_i]["text"])
-        mdate = re.search(r"(\d{1,2}\.\d{1,2}\.\d{4}|\d{4}-\d{2}-\d{2})", start_text)
-        created = _date(mdate.group(1)) if mdate else _date(start_text)
-        if not created or not since <= created <= until:
-            continue
-        use_match = re.search(r"\d+", _clean(cells[usage_i]["text"]))
-        if not use_match:
-            raise ValueError("Не вдалося прочитати «Використання» для акції «" + title[:80] + "».")
-        usage = int(use_match.group())
-        description = _clean(title_cell["text"]).replace(title, " ", 1).strip()
-        details = description + " " + " ".join(_clean(c["text"]) for c in cells)
-        amount_match = re.search(r"знижк[а-яіїєґ]*\s*:?\s*([0-9][0-9\s]*(?:[.,][0-9]{1,2})?)\s*(?:₴|грн\.?|uah)", details, re.I)
-        if not amount_match:
-            amount_match = re.search(r"знижк[а-яіїєґ]*\s*:?\s*([0-9][0-9\s]*(?:[.,][0-9]{1,2})?)", details, re.I)
-        amount = float(amount_match.group(1).replace(" ", "").replace(",", ".")) if amount_match else None
-        normalized = re.sub(r"[^a-zа-яіїєґ0-9]", "", title.casefold())
-        category = "negative" if normalized.startswith("негативні") else ("tech" if "техвідділ" in normalized else "other")
-        output.append({"shop_id": str(shop_id), "title": title, "category": category,
-                       "date": created.isoformat(), "used": usage > 0, "usage": usage, "amount": amount})
-    return output, parser.links, len(parser.rows)
-
-
-def _fetch_page(opener, page):
-    import time, random, urllib.request, urllib.error
-    req = urllib.request.Request(_BASE.format(page=page), headers={
-        "User-Agent": "Mozilla/5.0", "Accept": "text/html,application/xhtml+xml",
-        "Referer": "https://my.prom.ua/cms/special_offer?page=1&per_page=100"})
+def _graphql_page(opener, csrf, company_id, page):
+    payload = {
+        "operationName": "specialOffersListQuery",
+        "query": _QUERY,
+        "variables": {
+            "companyId": int(company_id),
+            "filters": {"status": ["pending", "active", "finished"]},
+            "page": int(page),
+            "perPage": 100,
+        },
+    }
+    req = urllib.request.Request(
+        _GRAPHQL_URL,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "User-Agent": "Mozilla/5.0",
+            "Accept": "application/json, text/plain, */*",
+            "Content-Type": "application/json",
+            "Origin": "https://my.prom.ua",
+            "Referer": "https://my.prom.ua/cms/special_offer?page=1&per_page=100",
+            "X-CSRF-Token": csrf,
+        },
+        method="POST",
+    )
     for attempt in range(4):
         try:
-            with opener.open(req, timeout=25) as response:
+            with opener.open(req, timeout=35) as response:
                 if response.status != 200:
-                    raise ValueError("Prom HTTP " + str(response.status))
-                final_url = urlsplit(response.geturl())
-                if final_url.netloc != "my.prom.ua" or not final_url.path.startswith("/cms/special_offer"):
-                    raise ValueError("Prom перенаправив на сторінку входу — оновіть cookies.")
-                raw = response.read(2500001)
-            if len(raw) > 2500000:
-                raise ValueError("Сторінка Prom завелика.")
-            text = raw.decode("utf-8", errors="replace")
-            if "sign-in" in text.casefold() and ("вхід" in text.casefold() or "login" in text.casefold()):
-                raise ValueError("Сесія Prom завершилася — оновіть cookies.")
-            return text
+                    raise ValueError("Prom GraphQL HTTP " + str(response.status))
+                raw = response.read(5_000_001)
+            if len(raw) > 5_000_000:
+                raise ValueError("Відповідь Prom GraphQL завелика.")
+            data = json.loads(raw.decode("utf-8"))
+            if data.get("errors"):
+                messages = "; ".join(str(e.get("message") or e) for e in data["errors"][:3])
+                raise ValueError("Prom GraphQL: " + messages[:220])
+            result = (data.get("data") or {}).get("specialOffers")
+            if not isinstance(result, dict):
+                raise ValueError("Prom GraphQL не повернув data.specialOffers.")
+            offers = result.get("specialOffers")
+            if not isinstance(offers, list):
+                raise ValueError("Prom GraphQL не повернув список specialOffers.")
+            return result
         except urllib.error.HTTPError as exc:
             if attempt == 3 or exc.code not in (429, 500, 502, 503, 504):
                 raise
             time.sleep(min(2 ** attempt, 8) + random.uniform(0, .4))
-    raise RuntimeError("Prom тимчасово недоступний.")
+    raise RuntimeError("Prom GraphQL тимчасово недоступний.")
 
 
 def _shop_offers(shop, accounts, since, until):
     errors = []
     for account in accounts:
         try:
-            opener, _ = _switch(account, complete=True)
+            opener, csrf = _switch(account, complete=True)
             output, page = [], 1
             while page <= _MAX_PAGES:
-                raw = _fetch_page(opener, page)
-                rows, links, count = _offer_rows(raw, shop.id, since, until)
-                output.extend(rows)
-                max_page = page
-                for link in links:
-                    parsed = urlsplit(urljoin("https://my.prom.ua", link))
-                    if parsed.netloc == "my.prom.ua" and parsed.path.startswith("/cms/special_offer"):
-                        try:
-                            max_page = max(max_page, int(parse_qs(parsed.query).get("page", ["1"])[0]))
-                        except (ValueError, TypeError):
-                            pass
-                if count == 0 or (count < 100 and page >= max_page):
+                result = _graphql_page(opener, csrf, shop.id, page)
+                offers = result["specialOffers"]
+                pages = int(result.get("pages") or 1)
+                for offer in offers:
+                    # Prom returns the complete special-offer list; only promo-code offers
+                    # are relevant to this report.
+                    offer_type = str(offer.get("type") or "").casefold()
+                    promo = str(offer.get("promocode") or "").strip()
+                    if "promo" not in offer_type and not promo:
+                        continue
+                    started = _date(offer.get("dateStart"))
+                    if not started or not since <= started <= until:
+                        continue
+                    amount_raw = offer.get("discountAmount")
+                    try:
+                        amount = float(str(amount_raw).replace(",", ".")) if amount_raw is not None else None
+                    except (TypeError, ValueError):
+                        amount = None
+                    try:
+                        usage = int(offer.get("currentUseAmount") or 0)
+                    except (TypeError, ValueError):
+                        raise ValueError("Некоректне currentUseAmount в акції " + str(offer.get("id")))
+                    name = str(offer.get("name") or "").strip()
+                    output.append({
+                        "shop_id": str(shop.id),
+                        "title": name or str(offer.get("promocode") or offer.get("id") or "Без назви"),
+                        "category": _category(name),
+                        "date": started.isoformat(),
+                        "used": usage > 0,
+                        "usage": usage,
+                        "amount": amount,
+                        "discount_type": offer.get("discountType"),
+                        "promocode": promo,
+                        "offer_id": str(offer.get("id") or ""),
+                    })
+                if not offers or page >= pages:
                     break
                 page += 1
             else:
-                raise ValueError("Перевищено ліміт сторінок Prom.")
+                raise ValueError("Перевищено ліміт сторінок Prom GraphQL.")
             return output
         except Exception as exc:
             errors.append(type(exc).__name__ + ": " + str(exc)[:180])
