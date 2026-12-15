@@ -81,7 +81,8 @@ def _graphql_page(opener, csrf, company_id, page):
             "Content-Type": "application/json",
             "Origin": "https://my.prom.ua",
             "Referer": "https://my.prom.ua/cms/special_offer?page=1&per_page=100",
-            "X-CSRF-Token": csrf,
+            "X-CSRFToken": csrf,
+            "X-Requested-With": "XMLHttpRequest",
         },
         method="POST",
     )
