@@ -108,23 +108,30 @@ def _offer_rows(raw, shop_id, since, until):
 
 
 def _fetch_page(opener, page):
-    import urllib.request
+    import time, random, urllib.request, urllib.error
     req = urllib.request.Request(_BASE.format(page=page), headers={
         "User-Agent": "Mozilla/5.0", "Accept": "text/html,application/xhtml+xml",
         "Referer": "https://my.prom.ua/cms/special_offer?page=1&per_page=100"})
-    with opener.open(req, timeout=25) as response:
-        if response.status != 200:
-            raise ValueError("Prom HTTP " + str(response.status))
-        final_url = urlsplit(response.geturl())
-        if final_url.netloc != "my.prom.ua" or not final_url.path.startswith("/cms/special_offer"):
-            raise ValueError("Prom перенаправив на сторінку входу — оновіть cookies.")
-        raw = response.read(2500001)
-    if len(raw) > 2500000:
-        raise ValueError("Сторінка Prom завелика.")
-    text = raw.decode("utf-8", errors="replace")
-    if "sign-in" in text.casefold() and ("вхід" in text.casefold() or "login" in text.casefold()):
-        raise ValueError("Сесія Prom завершилася — оновіть cookies.")
-    return text
+    for attempt in range(4):
+        try:
+            with opener.open(req, timeout=25) as response:
+                if response.status != 200:
+                    raise ValueError("Prom HTTP " + str(response.status))
+                final_url = urlsplit(response.geturl())
+                if final_url.netloc != "my.prom.ua" or not final_url.path.startswith("/cms/special_offer"):
+                    raise ValueError("Prom перенаправив на сторінку входу — оновіть cookies.")
+                raw = response.read(2500001)
+            if len(raw) > 2500000:
+                raise ValueError("Сторінка Prom завелика.")
+            text = raw.decode("utf-8", errors="replace")
+            if "sign-in" in text.casefold() and ("вхід" in text.casefold() or "login" in text.casefold()):
+                raise ValueError("Сесія Prom завершилася — оновіть cookies.")
+            return text
+        except urllib.error.HTTPError as exc:
+            if attempt == 3 or exc.code not in (429, 500, 502, 503, 504):
+                raise
+            time.sleep(min(2 ** attempt, 8) + random.uniform(0, .4))
+    raise RuntimeError("Prom тимчасово недоступний.")
 
 
 def _shop_offers(shop, accounts, since, until):
