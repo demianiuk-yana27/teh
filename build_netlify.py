@@ -1727,7 +1727,7 @@ s = s.replace('</body>', r'''<script>
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const num=v=>Number(v||0).toLocaleString('uk-UA',{maximumFractionDigits:2});
  const money=v=>num(v)+' грн';
- function table(title,category,shops,aggregate,all){
+ function table(title,category,shops,aggregate){
   const values=aggregate?.[category]||{}, total=aggregate?.totals?.[category]||{};
   const rows=all.map(shop=>{
    const x=values[shop.id]||{};
