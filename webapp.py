@@ -2663,8 +2663,12 @@ def buyer_questions_shops_batch():
         shop = shops[offset]
         accounts = _positive_login_map().get(str(shop.id), [])
         if not accounts:
+            import logging
+            logging.warning("Buyer questions incomplete: offset=%s company_id=%s stage=%s reason=%s",
+                            offset, shop.id, "пошук акаунта", "немає sign-to ID")
             return jsonify({"status": "partial", "company_id": str(shop.id),
                             "shop_name": shop.name, "error": "Немає акаунта перемикання.",
+                            "stage": "пошук акаунта", "reason": "Немає sign-to ID",
                             "questions": [], "next_offset": offset + 1})
         last_stage = "перемикання магазину"
         last_reason = "не підтверджено перемикання"
@@ -2786,6 +2790,9 @@ def buyer_questions_shops_batch():
             except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
                 last_reason = type(exc).__name__
                 continue
+        import logging
+        logging.warning("Buyer questions incomplete: offset=%s company_id=%s stage=%s reason=%s",
+                        offset, shop.id, last_stage, last_reason)
         return jsonify({"status": "partial", "company_id": str(shop.id),
                         "shop_name": shop.name, "questions": [],
                         "next_offset": offset + 1, "error": "Не вдалося прочитати запитання магазину.", "stage": last_stage, "reason": last_reason})
