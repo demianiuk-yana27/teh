@@ -3577,3 +3577,6 @@ _register_ktv_analytics(app)
 
 from temporary_positive_export import register as _register_temporary_positive_export
 _register_temporary_positive_export(app, _positive_collection_shops, _positive_login_map, _positive_opinion_deleted)
+
+from promo_usage_analytics import register as _register_promo_usage_analytics
+_register_promo_usage_analytics(app, _positive_collection_shops, _positive_login_map)
