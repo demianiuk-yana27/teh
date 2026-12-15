@@ -10,6 +10,9 @@ from negative_reviews import get_client, normalize_name, normalize_order, parse_
 from call_review_preview import _shops, _switch, _read, _order_id, CALL_BOOK, TABS
 from negative_reviews import Shop
 
+# Analytics includes the additional export tab without changing shared tabs for other workflows.
+ANALYTICS_TABS = TABS + ("Додаткова вигрузка",)
+
 _lock=threading.Lock()
 _state={"status":"idle","message":"Готово до запуску."}
 EXCLUDED={"смарт"}
@@ -43,7 +46,7 @@ def _orders(start,end,write=False):
     result=defaultdict(list)
     stats=Counter()
     good_choice_audit=defaultdict(Counter)
-    for tab in TABS:
+    for tab in ANALYTICS_TABS:
         # C:I includes hidden and filtered rows: Sheets API reads them normally.
         rows=book.worksheet(tab).get("C:L")
         for number,row in enumerate(rows,1):
@@ -179,7 +182,7 @@ def _write_daily(start,end,orders,reviewed,run_id,mode,issues=None):
     call_counts=Counter()
     if mode=="labels":
         book=get_client().open_by_key(CALL_BOOK)
-        for tab in TABS:
+        for tab in ANALYTICS_TABS:
             for value in book.worksheet(tab).col_values(1)[1:]:
                 d=day_key(value)
                 if d:call_counts[d]+=1
@@ -447,7 +450,7 @@ def _worker(start,end,login_map,run_id,write=False,mode=None):
         _state={"status":"partial" if failures or unknown or total["unverified"] or total["marked_but_not_found"] or no_matches else "success",
                 "run_id":run_id,"since":start.isoformat(),"until":end.isoformat(),
                 "message":"Перевірку завершено. Показники відображають стан Prom на момент перевірки.",
-                "summary":shape(total),"by_tab":{k:shape(per_tab[k]) for k in TABS},
+                "summary":shape(total),"by_tab":{k:shape(per_tab[k]) for k in ANALYTICS_TABS},
                 "by_shop":{k:shape(v) for k,v in sorted(per_shop.items())},
                 "by_label":{k:shape(v) for k,v in sorted(per_label.items())},
                 "unavailable_shops":failures,"unmapped_shops":unknown,
