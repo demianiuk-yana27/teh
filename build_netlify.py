@@ -1866,6 +1866,41 @@ body.dark-theme #callTrainingApp .ct-intro h3{color:#e5edf7!important}
 body.dark-theme #callTrainingApp .ct-intro p{color:#a8b7ca!important}
 body.dark-theme #callTrainingApp .ct-import{background:#182538!important;background-image:none!important;border-color:#33445b!important}
 body.dark-theme #callTrainingApp .ct-import strong{color:#d9e7fa!important}
+/* CSS-owned controls: keep their palette out of the inline dark-mode scanner. */
+body:not(.dark-theme) .view input[type="date"],
+body:not(.dark-theme) .view input[type="time"]{
+ color-scheme:light!important;color:#1b2b43!important;background:#fff!important;border-color:#cbd9eb!important
+}
+body.dark-theme .view input[type="date"],
+body.dark-theme .view input[type="time"]{
+ color-scheme:dark!important;color:#e5edf7!important;background:#182538!important;border-color:#33445b!important
+}
+body:not(.dark-theme) .view .status{background:#f5f8fc!important;color:#506985!important}
+body:not(.dark-theme) .view .status.running{background:#edf5ff!important;color:#1260d6!important}
+body:not(.dark-theme) .view .status.success{background:#eaf8f1!important;color:#16704f!important}
+body:not(.dark-theme) .view .status.error{background:#fff0f1!important;color:#b9323b!important}
+body:not(.dark-theme) .view .status.busy{background:#fff7e8!important;color:#9a6418!important}
+body.dark-theme .view .status{background:#1d2b40!important;color:#d7e2f0!important;border-color:#33445b!important}
+body.dark-theme .view .status.running{background:#1d3555!important;color:#9bc2ff!important}
+body.dark-theme .view .status.success{background:#173a32!important;color:#8de0b6!important}
+body.dark-theme .view .status.error{background:#442b36!important;color:#ffb6c1!important}
+body.dark-theme .view .status.busy{background:#423725!important;color:#f4cb83!important}
+body:not(.dark-theme) #taskBoardApp .task-deadline-title,
+body:not(.dark-theme) #taskBoardApp .task-form label{color:#1b2b43!important}
+body.dark-theme #taskBoardApp .task-deadline-title,
+body.dark-theme #taskBoardApp .task-form label{color:#e5edf7!important}
+body:not(.dark-theme) #taskBoardApp .task-deadline-presets span,
+body:not(.dark-theme) #taskBoardApp .task-meta,
+body:not(.dark-theme) #taskBoardApp .task-muted{color:#7184a2!important}
+body.dark-theme #taskBoardApp .task-deadline-presets span,
+body.dark-theme #taskBoardApp .task-meta,
+body.dark-theme #taskBoardApp .task-muted{color:#a5b4c8!important}
+body:not(.dark-theme) #taskBoardApp .task-due{color:#2663b2!important}
+body:not(.dark-theme) #taskBoardApp .task-due.task-overdue{color:#c02f43!important}
+body:not(.dark-theme) #taskBoardApp .task-due.task-soon{color:#ad6500!important}
+body.dark-theme #taskBoardApp .task-due{color:#9bc2ff!important}
+body.dark-theme #taskBoardApp .task-due.task-overdue{color:#ff9eae!important}
+body.dark-theme #taskBoardApp .task-due.task-soon{color:#f4cb83!important}
 /* Explicit light palette for native calendar/time controls, task-board deadline fields and run statuses. */
 body:not(.dark-theme) .view input[type="date],
 body:not(.dark-theme) .view input[type="time"],
@@ -1929,6 +1964,9 @@ theme_script = """<script>
   if(root.querySelectorAll)nodes.push(...root.querySelectorAll('*'));
   for(const el of nodes){
    if(!el.isConnected||['SCRIPT','STYLE','LINK','META'].includes(el.tagName))continue;
+   // Native date/time controls and operational statuses use explicit CSS in both themes.
+   // Do not stamp temporary dark colors onto them as inline !important styles.
+   if(el.matches('input[type="date"],input[type="time"],.view .status,#taskBoardApp .task-deadline-title,#taskBoardApp .task-form label,#taskBoardApp .task-deadline-presets span,#taskBoardApp .task-due,#taskBoardApp .task-meta,#taskBoardApp .task-muted'))continue;
    let old=savedStyles.get(el);
    if(old){
     for(const prop of ['backgroundColor','color','borderColor']){
