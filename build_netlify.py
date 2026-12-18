@@ -1885,6 +1885,12 @@ body:not(.dark-theme) #taskBoardApp .task-card{color:#1b2b43!important;backgroun
 body:not(.dark-theme) #taskBoardApp .task-card h3,
 body:not(.dark-theme) #taskBoardApp .task-archive summary{color:#1b2b43!important}
 body:not(.dark-theme) #taskBoardApp .task-card p{color:#455b79!important}
+body:not(.dark-theme) #taskBoardApp .task-due{color:#2663b2!important}
+body:not(.dark-theme) #taskBoardApp .task-due.task-overdue{color:#c02f43!important}
+body:not(.dark-theme) #taskBoardApp .task-due.task-soon{color:#ad6500!important}
+body:not(.dark-theme) #taskBoardApp .task-deadline-presets button{background:#e9f1ff!important;color:#1453a5!important;border-color:#c9daf4!important}
+body:not(.dark-theme) #taskBoardApp .task-secondary{background:#e9f1ff!important;color:#1453a5!important}
+
 body:not(.dark-theme) #taskBoardApp .task-meta,
 body:not(.dark-theme) #taskBoardApp .task-muted{color:#7184a2!important}
 body:not(.dark-theme) .view .status,
