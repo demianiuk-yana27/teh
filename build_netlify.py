@@ -1857,9 +1857,17 @@ theme_script = """<script>
   if(root.querySelectorAll)nodes.push(...root.querySelectorAll('*'));
   for(const el of nodes){
    if(!el.isConnected||['SCRIPT','STYLE','LINK','META'].includes(el.tagName))continue;
-   const cs=getComputedStyle(el),bg=cs.backgroundColor,color=cs.color,border=cs.borderColor;
    let old=savedStyles.get(el);
-   if(!old){old={backgroundColor:[el.style.getPropertyValue('background-color'),el.style.getPropertyPriority('background-color')],color:[el.style.getPropertyValue('color'),el.style.getPropertyPriority('color')],borderColor:[el.style.getPropertyValue('border-color'),el.style.getPropertyPriority('border-color')]};savedStyles.set(el,old);}
+   if(old){
+    for(const prop of ['backgroundColor','color','borderColor']){
+     const css=prop.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v=old[prop];
+     if(v[0])el.style.setProperty(css,v[0],v[1]);else el.style.removeProperty(css);
+    }
+   }else{
+    old={backgroundColor:[el.style.getPropertyValue('background-color'),el.style.getPropertyPriority('background-color')],color:[el.style.getPropertyValue('color'),el.style.getPropertyPriority('color')],borderColor:[el.style.getPropertyValue('border-color'),el.style.getPropertyPriority('border-color')]};
+    savedStyles.set(el,old);
+   }
+   const cs=getComputedStyle(el),bg=cs.backgroundColor,color=cs.color,border=cs.borderColor;
    if(lightColor(bg))el.style.setProperty('background-color','#182538','important');
    if(darkText(color))el.style.setProperty('color','#e5edf7','important');
    if(lightColor(border))el.style.setProperty('border-color','#33445b','important');
