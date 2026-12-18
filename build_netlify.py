@@ -686,8 +686,8 @@ function positiveRender(day){
     const check=document.createElement('input');check.type='checkbox';check.setAttribute('aria-label','Виключити відгук № '+review.id);
     check.style.cssText='position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer';
     const emoji=document.createElement('span');emoji.textContent='🚩';emoji.style.cssText='font-size:23px;filter:grayscale(1);opacity:.55;pointer-events:none';
-    if(exclusions.has(review.company_id+':'+review.id)){check.checked=true;row.style.background='#fff1f2';row.style.borderColor='#fda4af';label.style.background='#ffe4e6';emoji.style.filter='none';emoji.style.opacity='1'}
-    check.addEventListener('change',()=>{if(check.checked){exclusions.add(review.company_id+':'+review.id);row.style.background='#fff1f2';row.style.borderColor='#fda4af';label.style.background='#ffe4e6';emoji.style.filter='none';emoji.style.opacity='1';}else{exclusions.delete(review.company_id+':'+review.id);row.style.background=suspicious.test(review.text||'')?'#fffbeb':'#fff';row.style.borderColor=suspicious.test(review.text||'')?'#fbbf24':'#e2e8f0';label.style.background='#f1f5f9';emoji.style.filter='grayscale(1)';emoji.style.opacity='.55';}state.flags=[...exclusions];positiveSave(day,state);update()});
+    if(exclusions.has(review.company_id+':'+review.id)){check.checked=true;label.classList.add('is-excluded');row.style.background='#fff1f2';row.style.borderColor='#fda4af';label.style.background='#ffe4e6';emoji.style.filter='none';emoji.style.opacity='1'}
+    check.addEventListener('change',()=>{label.classList.toggle('is-excluded',check.checked);if(check.checked){exclusions.add(review.company_id+':'+review.id);row.style.background='#fff1f2';row.style.borderColor='#fda4af';label.style.background='#ffe4e6';emoji.style.filter='none';emoji.style.opacity='1';}else{exclusions.delete(review.company_id+':'+review.id);row.style.background=suspicious.test(review.text||'')?'#fffbeb':'#fff';row.style.borderColor=suspicious.test(review.text||'')?'#fbbf24':'#e2e8f0';label.style.background='#f1f5f9';emoji.style.filter='grayscale(1)';emoji.style.opacity='.55';}state.flags=[...exclusions];positiveSave(day,state);update()});
     label.append(check,emoji);row.append(label);
    }
    list.append(row);
@@ -1881,6 +1881,8 @@ theme_script = """<script>
    const cs=getComputedStyle(el),bg=cs.backgroundColor,color=cs.color,border=cs.borderColor;
    if(lightColor(bg))el.style.setProperty('background-color','#182538','important');
    const purpleStars=el.tagName==='SPAN'&&/^★+$/.test((el.textContent||'').trim())&&/8b5cf6/i.test(el.getAttribute('style')||'');
+   const flagControl=el.tagName==='LABEL'&&el.title==='Виключити з автоматичних відповідей';
+   if(flagControl){const checked=!!el.querySelector('input[type=checkbox]:checked');el.style.setProperty('background-color',checked?'#563047':'#30445f','important');el.style.setProperty('border-color',checked?'#bd789e':'#607b9d','important');const flag=el.querySelector('span');if(flag){flag.style.setProperty('filter','none','important');flag.style.setProperty('opacity','1','important');}}
    if(darkText(color)&&!purpleStars)el.style.setProperty('color','#e5edf7','important');
    if(lightColor(border))el.style.setProperty('border-color','#33445b','important');
   }
@@ -1913,8 +1915,9 @@ theme_script = """<script>
    scan(document.body);
    enableObserver();
   }else{
-   restore();
+   if(observer){observer.disconnect();observer=null;}
    document.body.classList.remove('dark-theme');
+   restore();
   }
   document.documentElement.style.colorScheme=dark?'dark':'light';
   if(button){
