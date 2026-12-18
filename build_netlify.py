@@ -1835,26 +1835,81 @@ theme_script = """<script>
 (function(){
  const key='teh-site-theme';
  const button=document.getElementById('themeToggle');
+ const savedStyles=new WeakMap();
+ let observer=null,scanning=false;
+ const lightColor=c=>{
+  if(!c||c==='transparent'||c==='rgba(0, 0, 0, 0)')return false;
+  const m=c.match(/rgba?\\(([^)]+)\\)/);if(!m)return false;
+  const v=m[1].split(',').slice(0,3).map(x=>parseFloat(x.trim()));
+  return v.length===3&&Math.min(...v)>205;
+ };
+ const darkText=c=>{
+  const m=(c||'').match(/rgba?\\(([^)]+)\\)/);if(!m)return false;
+  const v=m[1].split(',').slice(0,3).map(x=>parseFloat(x.trim()));
+  return v.length===3&&(0.2126*v[0]+0.7152*v[1]+0.0722*v[2])<115;
+ };
+ function scan(root=document.body){
+  if(scanning||!document.body.classList.contains('dark-theme'))return;
+  scanning=true;
+  const wasDark=true;document.body.classList.remove('dark-theme');
+  const nodes=[];
+  if(root.nodeType===1)nodes.push(root);
+  if(root.querySelectorAll)nodes.push(...root.querySelectorAll('*'));
+  for(const el of nodes){
+   if(!el.isConnected||['SCRIPT','STYLE','LINK','META'].includes(el.tagName))continue;
+   const cs=getComputedStyle(el),bg=cs.backgroundColor,color=cs.color,border=cs.borderColor;
+   let old=savedStyles.get(el);
+   if(!old){old={backgroundColor:[el.style.getPropertyValue('background-color'),el.style.getPropertyPriority('background-color')],color:[el.style.getPropertyValue('color'),el.style.getPropertyPriority('color')],borderColor:[el.style.getPropertyValue('border-color'),el.style.getPropertyPriority('border-color')]};savedStyles.set(el,old);}
+   if(lightColor(bg))el.style.setProperty('background-color','#182538','important');
+   if(darkText(color))el.style.setProperty('color','#e5edf7','important');
+   if(lightColor(border))el.style.setProperty('border-color','#33445b','important');
+  }
+  document.body.classList.add('dark-theme');
+  scanning=false;
+ }
+ function restore(){
+  if(observer){observer.disconnect();observer=null;}
+  document.body.querySelectorAll('*').forEach(el=>{
+   const old=savedStyles.get(el);if(!old)return;
+   for(const prop of ['backgroundColor','color','borderColor']){
+    const css=prop.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v=old[prop];
+    if(v[0])el.style.setProperty(css,v[0],v[1]);else el.style.removeProperty(css);
+   }
+   savedStyles.delete(el);
+  });
+ }
+ function enableObserver(){
+  if(observer)observer.disconnect();
+  observer=new MutationObserver(records=>{
+   for(const rec of records)for(const node of rec.addedNodes)if(node.nodeType===1)scan(node);
+   for(const rec of records)if(rec.type==='attributes'&&rec.target!==document.body)scan(rec.target);
+  });
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+ }
  function apply(theme){
   const dark=theme==='dark';
-  document.body.classList.toggle('dark-theme',dark);
+  if(dark){
+   document.body.classList.add('dark-theme');
+   scan(document.body);
+   enableObserver();
+  }else{
+   restore();
+   document.body.classList.remove('dark-theme');
+  }
   document.documentElement.style.colorScheme=dark?'dark':'light';
   if(button){
    button.setAttribute('aria-pressed',String(dark));
    button.setAttribute('aria-label',dark?'Увімкнути світлу тему':'Увімкнути темну тему');
-   const icon=button.querySelector('.theme-toggle-icon');
-   const label=button.querySelector('.theme-toggle-label');
+   const icon=button.querySelector('.theme-toggle-icon'),label=button.querySelector('.theme-toggle-label');
    if(icon)icon.textContent=dark?'☀️':'🌙';
    if(label)label.textContent=dark?'Світла тема':'Темна тема';
   }
  }
- let saved='light';
- try{saved=localStorage.getItem(key)==='dark'?'dark':'light';}catch(e){}
+ let saved='light';try{saved=localStorage.getItem(key)==='dark'?'dark':'light';}catch(e){}
  apply(saved);
  if(button)button.addEventListener('click',function(){
   const next=document.body.classList.contains('dark-theme')?'light':'dark';
-  apply(next);
-  try{localStorage.setItem(key,next);}catch(e){}
+  apply(next);try{localStorage.setItem(key,next);}catch(e){}
  });
 })();
 </script>"""
