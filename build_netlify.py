@@ -1826,6 +1826,22 @@ body.dark-theme #boss-dashboard tr:nth-child(even),body.dark-theme #bossDashboar
 body.dark-theme #boss-dashboard .activity-item:nth-child(even),body.dark-theme #bossDashboard .activity-item:nth-child(even),body.dark-theme #boss-dashboard .log-item:nth-child(even),body.dark-theme #bossDashboard .log-item:nth-child(even){background:#1d2b40!important;color:#e5edf7!important}
 body.dark-theme #boss-dashboard .activity-item,body.dark-theme #bossDashboard .activity-item,body.dark-theme #boss-dashboard .log-item,body.dark-theme #bossDashboard .log-item{color:#e5edf7!important}
 body.dark-theme .view button:not(.run):not(.theme-toggle):not(.copy){color:#e5edf7}
+
+/* Explicit light-theme heading colors: prevent dark-mode white headings from leaking after a theme switch. */
+body:not(.dark-theme) .view h1,
+body:not(.dark-theme) .view h2,
+body:not(.dark-theme) .view h3,
+body:not(.dark-theme) .view h4,
+body:not(.dark-theme) .view .pagehead h2,
+body:not(.dark-theme) .view .home-group-heading h3,
+body:not(.dark-theme) .view .home-shortcut strong,
+body:not(.dark-theme) .view strong,
+body:not(.dark-theme) .view b,
+body:not(.dark-theme) .brand h1,
+body:not(.dark-theme) .group-title{color:#1b2b43!important}
+body:not(.dark-theme) .section-label{color:#8193ad!important}
+body:not(.dark-theme) .view .pagehead p,
+body:not(.dark-theme) .view .home-group-heading p{color:#7184a2!important}
 /* Final dark-theme corrections for call scripts and call-training intro. */
 body.dark-theme .call-page-nav{background:#182538!important;background-image:none!important;border-color:#33445b!important;color:#e5edf7!important;box-shadow:none!important}
 body.dark-theme .call-page-nav .call-nav-title{color:#e5edf7!important}
