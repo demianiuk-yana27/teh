@@ -1837,7 +1837,7 @@ body:not(.dark-theme) .layout>aside .section-label{color:#8193ad!important}
 body:not(.dark-theme) .layout>aside .active-menu{color:#075de7!important}
 /* Global light-theme text recovery for dynamically rendered section content. */
 body:not(.dark-theme) .view :is(h1,h2,h3,h4,h5,h6,p,span,strong,b,em,label,small,li,dt,dd,td,th,summary,legend,figcaption,blockquote){color:#1b2b43!important}
-body:not(.dark-theme) .view :is(button,a,button *,a *,input,select,textarea,svg,[role="button"],.run,.status,.badge,.tag,.pill){color:revert!important}
+body:not(.dark-theme) .view :is(button,a,button *,a *,input,select,textarea,svg,[role="button"],.run,.status,.badge,.tag,.pill){color:inherit!important}
 body:not(.dark-theme) .view :is(p,small,figcaption,.muted,.description,.subtitle,.hint,.help-text){color:#64748b!important}
 body:not(.dark-theme) .view a{color:#1d4ed8!important}
 /* Explicit light-theme heading colors: prevent dark-mode white headings from leaking after a theme switch. */
