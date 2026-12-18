@@ -1866,6 +1866,32 @@ body.dark-theme #callTrainingApp .ct-intro h3{color:#e5edf7!important}
 body.dark-theme #callTrainingApp .ct-intro p{color:#a8b7ca!important}
 body.dark-theme #callTrainingApp .ct-import{background:#182538!important;background-image:none!important;border-color:#33445b!important}
 body.dark-theme #callTrainingApp .ct-import strong{color:#d9e7fa!important}
+/* Explicit light palette for native calendar/time controls, task-board deadline fields and run statuses. */
+body:not(.dark-theme) .view input[type="date],
+body:not(.dark-theme) .view input[type="time"],
+body:not(.dark-theme) #taskBoardApp input[type="date"],
+body:not(.dark-theme) #taskBoardApp input[type="time"]{
+ color-scheme:light!important;
+ color:#1b2b43!important;
+ background-color:#fff!important;
+ border-color:#cbd9eb!important;
+}
+body:not(.dark-theme) #taskBoardApp .task-deadline-title,
+body:not(.dark-theme) #taskBoardApp .task-form label,
+body:not(.dark-theme) #taskBoardApp .task-deadline-fields label{color:#1b2b43!important}
+body:not(.dark-theme) #taskBoardApp .task-deadline-presets span{color:#607896!important}
+body:not(.dark-theme) #taskBoardApp .task-form,
+body:not(.dark-theme) #taskBoardApp .task-card{color:#1b2b43!important;background:#fff!important;border-color:#dce6f3!important}
+body:not(.dark-theme) #taskBoardApp .task-card h3,
+body:not(.dark-theme) #taskBoardApp .task-archive summary{color:#1b2b43!important}
+body:not(.dark-theme) #taskBoardApp .task-card p{color:#455b79!important}
+body:not(.dark-theme) #taskBoardApp .task-meta,
+body:not(.dark-theme) #taskBoardApp .task-muted{color:#7184a2!important}
+body:not(.dark-theme) .view .status,
+body:not(.dark-theme) .view [role="status"]{color:#1b2b43!important}
+body:not(.dark-theme) .view .status.running{color:#1453a5!important}
+body:not(.dark-theme) .view .status.success{color:#176a43!important}
+body:not(.dark-theme) .view .status.error{color:#b42335!important}
 @media(max-width:900px){.theme-toggle{margin-left:auto;min-width:0;padding:10px 12px}.theme-toggle-label{display:none}}
 </style>"""
 if 'id="site-theme-styles"' not in s:
