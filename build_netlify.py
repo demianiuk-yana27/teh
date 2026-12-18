@@ -1810,6 +1810,22 @@ body.dark-theme .modal,body.dark-theme [role="dialog"]{background:#182538!import
 body.dark-theme .run.secondary{background:#203d63!important;color:#c4dcff!important;border-color:#45658e!important}
 body.dark-theme .run.neutral{background:#2a394d!important;color:#e0e9f4!important;border-color:#46566b!important}
 body.dark-theme .run.outline{background:#1a2a40!important;color:#b9d4ff!important;border-color:#45658e!important}
+
+/* Additional coverage for legacy knowledge-base blocks and dynamically rendered dashboards. */
+body.dark-theme .view,body.dark-theme .view *{border-color:#33445b}
+body.dark-theme .view{color:#e5edf7}
+body.dark-theme .view [style*="background:#fff"],body.dark-theme .view [style*="background: #fff"],body.dark-theme .view [style*="background:white"],body.dark-theme .view [style*="background-color: rgb(255"],body.dark-theme .view div[style*="background"],body.dark-theme .view article[style*="background"],body.dark-theme .view section[style*="background"]{background-color:#182538!important;color:#e5edf7!important;border-color:#33445b!important;box-shadow:none!important}
+body.dark-theme .view [style*="color:#"],body.dark-theme .view [style*="color: #"],body.dark-theme .view [style*="color:rgb("],body.dark-theme .view [style*="color: rgb("]{color:#d6e2f1!important}
+body.dark-theme .view h1,body.dark-theme .view h2,body.dark-theme .view h3,body.dark-theme .view h4,body.dark-theme .view strong,body.dark-theme .view b,body.dark-theme .view label,body.dark-theme .view summary{color:#e5edf7!important}
+body.dark-theme .view a{color:#9fc5ff}
+body.dark-theme .view .script-card,body.dark-theme .view .script-block,body.dark-theme .view .script-item,body.dark-theme .view .call-script,body.dark-theme .view .refusal-card,body.dark-theme .view .rule-card,body.dark-theme .view .source-card,body.dark-theme .view .training-card,body.dark-theme .view .product-card,body.dark-theme .view .material-card,body.dark-theme .view .quick-nav,body.dark-theme .view .quick-navigation,body.dark-theme .view .dashboard-card,body.dark-theme .view .analytics-card,body.dark-theme .view .activity-item,body.dark-theme .view .log-item{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important;box-shadow:none!important}
+body.dark-theme .view .quick-nav a,body.dark-theme .view .quick-navigation a,body.dark-theme .view .quick-nav button,body.dark-theme .view .quick-navigation button{background:#203753!important;color:#c4dcff!important}
+body.dark-theme #boss-dashboard table,body.dark-theme #bossDashboard table,body.dark-theme #boss-dashboard .analytics,body.dark-theme #bossDashboard .analytics{background:#182538!important;color:#e5edf7!important}
+body.dark-theme #boss-dashboard tr:nth-child(odd),body.dark-theme #bossDashboard tr:nth-child(odd){background:#182538!important}
+body.dark-theme #boss-dashboard tr:nth-child(even),body.dark-theme #bossDashboard tr:nth-child(even){background:#1d2b40!important}
+body.dark-theme #boss-dashboard .activity-item:nth-child(even),body.dark-theme #bossDashboard .activity-item:nth-child(even),body.dark-theme #boss-dashboard .log-item:nth-child(even),body.dark-theme #bossDashboard .log-item:nth-child(even){background:#1d2b40!important;color:#e5edf7!important}
+body.dark-theme #boss-dashboard .activity-item,body.dark-theme #bossDashboard .activity-item,body.dark-theme #boss-dashboard .log-item,body.dark-theme #bossDashboard .log-item{color:#e5edf7!important}
+body.dark-theme .view button:not(.run):not(.theme-toggle):not(.copy){color:#e5edf7}
 @media(max-width:900px){.theme-toggle{margin-left:auto;min-width:0;padding:10px 12px}.theme-toggle-label{display:none}}
 </style>"""
 if 'id="site-theme-styles"' not in s:
