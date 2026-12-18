@@ -1827,6 +1827,14 @@ body.dark-theme #boss-dashboard .activity-item:nth-child(even),body.dark-theme #
 body.dark-theme #boss-dashboard .activity-item,body.dark-theme #bossDashboard .activity-item,body.dark-theme #boss-dashboard .log-item,body.dark-theme #bossDashboard .log-item{color:#e5edf7!important}
 body.dark-theme .view button:not(.run):not(.theme-toggle):not(.copy){color:#e5edf7}
 
+/* Sidebar: explicitly restore light-theme navigation text after leaving dark mode. */
+body:not(.dark-theme) .layout>aside,
+body:not(.dark-theme) .layout>aside .home,
+body:not(.dark-theme) .layout>aside .navitem,
+body:not(.dark-theme) .layout>aside .sub,
+body:not(.dark-theme) .layout>aside .group-title{color:#1b2b43!important}
+body:not(.dark-theme) .layout>aside .section-label{color:#8193ad!important}
+body:not(.dark-theme) .layout>aside .active-menu{color:#075de7!important}
 /* Explicit light-theme heading colors: prevent dark-mode white headings from leaking after a theme switch. */
 body:not(.dark-theme) .view h1,
 body:not(.dark-theme) .view h2,
