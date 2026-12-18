@@ -1826,6 +1826,17 @@ body.dark-theme #boss-dashboard tr:nth-child(even),body.dark-theme #bossDashboar
 body.dark-theme #boss-dashboard .activity-item:nth-child(even),body.dark-theme #bossDashboard .activity-item:nth-child(even),body.dark-theme #boss-dashboard .log-item:nth-child(even),body.dark-theme #bossDashboard .log-item:nth-child(even){background:#1d2b40!important;color:#e5edf7!important}
 body.dark-theme #boss-dashboard .activity-item,body.dark-theme #bossDashboard .activity-item,body.dark-theme #boss-dashboard .log-item,body.dark-theme #bossDashboard .log-item{color:#e5edf7!important}
 body.dark-theme .view button:not(.run):not(.theme-toggle):not(.copy){color:#e5edf7}
+/* Final dark-theme corrections for call scripts and call-training intro. */
+body.dark-theme .call-page-nav{background:#182538!important;background-image:none!important;border-color:#33445b!important;color:#e5edf7!important;box-shadow:none!important}
+body.dark-theme .call-page-nav .call-nav-title{color:#e5edf7!important}
+body.dark-theme .call-page-nav .call-nav-btn{background:#203753!important;background-image:none!important;color:#d9e7fa!important;border-color:#405875!important}
+body.dark-theme .call-page-nav .call-nav-btn:hover{background:#294767!important;color:#fff!important}
+body.dark-theme #callTrainingApp .ct-intro{background:#182538!important;background-image:none!important;border-color:#33445b!important;color:#e5edf7!important;box-shadow:none!important}
+body.dark-theme #callTrainingApp .ct-intro-icon{background:#263d5b!important;background-image:none!important;color:#d9e7fa!important}
+body.dark-theme #callTrainingApp .ct-intro h3{color:#e5edf7!important}
+body.dark-theme #callTrainingApp .ct-intro p{color:#a8b7ca!important}
+body.dark-theme #callTrainingApp .ct-import{background:#182538!important;background-image:none!important;border-color:#33445b!important}
+body.dark-theme #callTrainingApp .ct-import strong{color:#d9e7fa!important}
 @media(max-width:900px){.theme-toggle{margin-left:auto;min-width:0;padding:10px 12px}.theme-toggle-label{display:none}}
 </style>"""
 if 'id="site-theme-styles"' not in s:
@@ -1869,7 +1880,8 @@ theme_script = """<script>
    }
    const cs=getComputedStyle(el),bg=cs.backgroundColor,color=cs.color,border=cs.borderColor;
    if(lightColor(bg))el.style.setProperty('background-color','#182538','important');
-   if(darkText(color))el.style.setProperty('color','#e5edf7','important');
+   const purpleStars=el.tagName==='SPAN'&&/^★+$/.test((el.textContent||'').trim())&&/8b5cf6/i.test(el.getAttribute('style')||'');
+   if(darkText(color)&&!purpleStars)el.style.setProperty('color','#e5edf7','important');
    if(lightColor(border))el.style.setProperty('border-color','#33445b','important');
   }
   document.body.classList.add('dark-theme');
