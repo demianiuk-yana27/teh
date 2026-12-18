@@ -1898,6 +1898,13 @@ body.dark-theme #refusalContent .refusal-note,
 body.dark-theme #refusalContent .refusal-how,
 body.dark-theme #refusalContent .refusal-stage{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important;box-shadow:none!important}
 body.dark-theme #refusalContent .refusal-nav a{background:#203753!important;color:#c4dcff!important;border-color:#405875!important}
+/* Script headings in the refusal workflow: override their legacy light header strips. */
+body.dark-theme #refusalContent :is(h1,h2,h3,h4,h5,h6,.refusal-section-title,[class*="script-title"],[class*="script-heading"],[class*="section-heading"]){
+ background-color:#203753!important;
+ background-image:none!important;
+ color:#e5edf7!important;
+ border-color:#405875!important;
+}
 body.dark-theme #refusalContent .refusal-section-title,
 body.dark-theme #refusalContent h3,
 body.dark-theme #refusalContent strong,
