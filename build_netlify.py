@@ -19,12 +19,11 @@ if missing:
 s = s.replace('<title>Asteril Automation</title>', '<title>Технічний відділ</title>', 1)
 s = s.replace('<h1>Asteril Automation</h1>', '<h1>Технічний відділ</h1>', 1)
 
-# Render readiness control replaces the unused top-bar search.
+# The top bar now contains a persistent light/dark theme switch.
 s = s.replace(
     '<div class="search">⌕ &nbsp; Пошук по базі...</div>',
-    '<button id="renderReadyButton" type="button" class="search" onclick="checkRenderReady()" '
-    'style="cursor:pointer;text-align:left;color:#eaf2ff;font:inherit;border:1px solid #49617f">'
-    '🟡 Перевірити готовність Render</button>',
+    '<button id="themeToggle" type="button" class="theme-toggle" aria-label="Увімкнути темну тему" '
+    'aria-pressed="false"><span class="theme-toggle-icon">🌙</span><span class="theme-toggle-label">Темна тема</span></button>',
     1,
 )
 render_ready_script = """<script>
@@ -1752,6 +1751,96 @@ s = s.replace('</body>', r'''<script>
  (async()=>{try{const d=await getStatus();if(d.status==='running'&&d.run_id){busy=true;run.disabled=true;try{await poll(d.run_id);}catch(e){status.textContent='❌ '+e.message;}finally{busy=false;run.disabled=false;}}}catch(e){status.textContent='❌ '+e.message;run.disabled=false;}})();
 })();
 </script>''' + '</body>',1)
+
+
+# Put the Render readiness control at the bottom of the page, not in the header.
+if 'id="renderReadyFooter"' not in s:
+    s = s.replace('</main>', '''<div id="renderReadyFooter" class="render-ready-footer">
+  <button id="renderReadyButton" type="button" onclick="checkRenderReady()">🟡 Перевірити готовність Render</button>
+  <p>Перевірка доступності сервера перед запуском важких процесів.</p>
+</div>
+</main>''', 1)
+
+# Site-wide light/dark theme styles.
+dark_theme_css = """<style id="site-theme-styles">
+:root{color-scheme:light}
+.theme-toggle{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:148px;padding:11px 15px;border:1px solid #536985;border-radius:12px;background:#ffffff12;color:#f1f6ff;font:700 14px inherit;cursor:pointer;transition:background .18s,border-color .18s}
+.theme-toggle:hover{background:#ffffff20;border-color:#8da8ca}
+.theme-toggle-icon{font-size:17px}
+.render-ready-footer{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:34px 0 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface,#fff)}
+.render-ready-footer button{border:1px solid #b9cbed;border-radius:10px;background:var(--blue-soft);color:var(--blue-dark);padding:11px 15px;font:700 14px inherit;cursor:pointer}
+.render-ready-footer button:disabled{opacity:.6;cursor:wait}
+.render-ready-footer p{margin:0;color:var(--muted);font-size:12px}
+body.dark-theme{color-scheme:dark;--surface:#182538;--blue-soft:#1d3555;--slate-soft:#263449;--line:#33445b;--muted:#a5b4c8;color:#e5edf7;background:#101a29}
+body.dark-theme .layout,body.dark-theme main{background:#101a29}
+body.dark-theme aside{background:#152235;border-color:#33445b}
+body.dark-theme .home{background:#20334d;color:#e7effa}
+body.dark-theme .navitem,body.dark-theme .sub,body.dark-theme .group-title{color:#d7e2f0}
+body.dark-theme .active-menu{background:#203d63!important;color:#9bc2ff!important}
+body.dark-theme .divider{background:#33445b}
+body.dark-theme .section-label{color:#91a4bf}
+body.dark-theme .pagehead h2,body.dark-theme h2,body.dark-theme h3,body.dark-theme h4{color:#e5edf7}
+body.dark-theme .pagehead p,body.dark-theme p{color:#a8b7ca}
+body.dark-theme .card,body.dark-theme .faq,body.dark-theme .empty,body.dark-theme .ot-intro,body.dark-theme .ot-summary,body.dark-theme .ot-item,body.dark-theme .home-shortcut,body.dark-theme .render-ready-footer{background:#182538;border-color:#33445b;color:#e5edf7;box-shadow:none}
+body.dark-theme .faq-q,body.dark-theme .home-welcome{background:#20334d;color:#e5edf7}
+body.dark-theme .faq-a,body.dark-theme .home-shortcut small,body.dark-theme .home-welcome p,body.dark-theme .ot-intro p,body.dark-theme .ot-tabs small{color:#a8b7ca}
+body.dark-theme .pageicon,body.dark-theme .home-shortcut-icon,body.dark-theme .ot-icon{background:#263d5b;color:#b9d4ff}
+body.dark-theme input,body.dark-theme select,body.dark-theme textarea,body.dark-theme .search,body.dark-theme .faq-search,body.dark-theme .ot-search,body.dark-theme .positive-date input,body.dark-theme .control select,body.dark-theme .control input{background:#101b2b!important;color:#e5edf7!important;border-color:#435671!important}
+body.dark-theme input::placeholder,body.dark-theme textarea::placeholder{color:#8295af}
+body.dark-theme label,body.dark-theme .control label,body.dark-theme .positive-date label,body.dark-theme .ot-search-label{color:#b8c7d9}
+body.dark-theme table{color:#e5edf7;border-color:#3a4c64}
+body.dark-theme th{background:#263950!important;color:#e5edf7!important}
+body.dark-theme td{border-color:#33445b!important}
+body.dark-theme tr:nth-child(even){background:#1d2b40}
+body.dark-theme details,body.dark-theme summary{color:#e5edf7}
+body.dark-theme .status{background:#22334a;color:#c4d2e4}
+body.dark-theme .status.running{background:#18375b;color:#a9d0ff}
+body.dark-theme .status.success{background:#173b32;color:#9be0c1}
+body.dark-theme .status.error{background:#49252d;color:#ffb6bd}
+body.dark-theme .status.busy{background:#49391f;color:#f5d28e}
+body.dark-theme .copy{background:#203753;color:#a9cbff;border-color:#3e5c80}
+body.dark-theme .ot-tabs button{background:#182538;color:#e5edf7;border-color:#33445b}
+body.dark-theme .ot-tabs button.selected{background:#203d63;border-color:#4d8df2}
+body.dark-theme .ot-progress{background:#2b3a50}
+body.dark-theme .home-group-heading h3,body.dark-theme .home-shortcut strong{color:#e5edf7}
+body.dark-theme .render-ready-footer button{background:#203d63;color:#b9d4ff;border-color:#45658e}
+body.dark-theme .run.secondary{background:#203d63!important;color:#c4dcff!important;border-color:#45658e!important}
+body.dark-theme .run.neutral{background:#2a394d!important;color:#e0e9f4!important;border-color:#46566b!important}
+body.dark-theme .run.outline{background:#1a2a40!important;color:#b9d4ff!important;border-color:#45658e!important}
+@media(max-width:900px){.theme-toggle{margin-left:auto;min-width:0;padding:10px 12px}.theme-toggle-label{display:none}}
+</style>"""
+if 'id="site-theme-styles"' not in s:
+    s = s.replace('</head>', dark_theme_css + '</head>', 1)
+
+theme_script = """<script>
+(function(){
+ const key='teh-site-theme';
+ const button=document.getElementById('themeToggle');
+ function apply(theme){
+  const dark=theme==='dark';
+  document.body.classList.toggle('dark-theme',dark);
+  document.documentElement.style.colorScheme=dark?'dark':'light';
+  if(button){
+   button.setAttribute('aria-pressed',String(dark));
+   button.setAttribute('aria-label',dark?'Увімкнути світлу тему':'Увімкнути темну тему');
+   const icon=button.querySelector('.theme-toggle-icon');
+   const label=button.querySelector('.theme-toggle-label');
+   if(icon)icon.textContent=dark?'☀️':'🌙';
+   if(label)label.textContent=dark?'Світла тема':'Темна тема';
+  }
+ }
+ let saved='light';
+ try{saved=localStorage.getItem(key)==='dark'?'dark':'light';}catch(e){}
+ apply(saved);
+ if(button)button.addEventListener('click',function(){
+  const next=document.body.classList.contains('dark-theme')?'light':'dark';
+  apply(next);
+  try{localStorage.setItem(key,next);}catch(e){}
+ });
+})();
+</script>"""
+if 'teh-site-theme' not in s:
+    s = s.replace('</body>', theme_script + '</body>', 1)
 
 p.write_text(s, encoding='utf-8')
 print('Cloudflare frontend validated; training, database and role access views are ready.')
