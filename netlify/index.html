@@ -26,7 +26,281 @@ button.run.outline:hover:not(:disabled){background:#f4f8ff!important}
 #positive-reviews .card>p{line-height:1.6;color:#5d718c}
 #positive-reviews h3{color:#203a5c}
 @media(max-width:700px){button.run{width:100%;margin:5px 0}.positive-toolbar{align-items:stretch}.positive-date{width:100%}.positive-date input{width:100%}.positive-actions,.positive-queue-actions,.positive-journal-actions{width:100%;flex-direction:column;align-items:stretch}.positive-actions .run,.positive-queue-actions .run,.positive-journal-actions .run{width:100%}}
-</style></head><body><header class="top"><div class="logo">⚡</div><div class="brand"><h1>Asteril Automation</h1><p>Автоматизації та робочі процеси</p></div><div class="search">⌕ &nbsp; Пошук по базі...</div></header><div class="layout"><aside><div class="home active-menu" data-view="home">⌂ &nbsp; Головна</div><div class="group-title">🗄️ База даних</div><div class="sub" data-view="scripts">💬 Скрипти</div><div class="sub" data-view="upsell">🧩 Супутні</div><div class="sub" data-view="templates">▤ Шаблони відповідей</div><div class="sub" data-view="techfaq">❔ Питання про роботу Тех.Відділу</div><div class="sub" data-view="training">📖 Навчальні матеріали</div><div class="divider"></div><div class="section-label">Відділи</div><div class="navitem">📞 Продзвін</div><div class="sub" data-view="ktv">• КТВ</div><div class="sub" data-view="reviews">• Відгуки</div><div class="sub" data-view="call-review-check">• Перевірка відгуків</div><div class="navitem">👥 Операційні менеджери</div><div class="sub" data-view="dorobky">• Доробки</div><div class="sub" data-view="ordercount">• Звіт по кількості замовлень</div><div class="sub" data-view="product-site-reviews">• Відгуки про товар</div><div class="navitem">⭐ Негативні відгуки</div><div class="sub" data-view="negative-reviews">• Вигрузка відгуків</div><div class="sub" data-view="negative-new-shops">• Нові магазини</div><div class="sub" data-view="negative-analytics">• Аналітика та показник роботи</div></aside><main>
+</style><style id="site-theme-styles"><style id="site-theme-styles">
+:root{color-scheme:light}
+.theme-toggle{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:148px;padding:11px 15px;border:1px solid #536985;border-radius:12px;background:#ffffff12;color:#f1f6ff;font:700 14px system-ui,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
+.theme-toggle:hover{background:#ffffff20;border-color:#8da8ca}
+.theme-toggle-icon{font-size:17px}
+.render-ready-footer{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:34px 0 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface,#fff)}
+.render-ready-footer button{border:1px solid #b9cbed;border-radius:10px;background:var(--blue-soft);color:var(--blue-dark);padding:11px 15px;font:700 14px system-ui,sans-serif;cursor:pointer}
+.render-ready-footer button:disabled{opacity:.6;cursor:wait}
+.render-ready-footer p{margin:0;color:var(--muted);font-size:12px}
+body.dark-theme{color-scheme:dark;--surface:#182538;--blue-soft:#1d3555;--slate-soft:#263449;--line:#33445b;--muted:#a5b4c8;color:#e5edf7;background:#101a29}
+body.dark-theme .layout,body.dark-theme main{background:#101a29}
+body.dark-theme aside{background:#152235;border-color:#33445b}
+body.dark-theme .home{background:#20334d;color:#e7effa}
+body.dark-theme .navitem,body.dark-theme .sub,body.dark-theme .group-title{color:#d7e2f0}
+body.dark-theme .active-menu{background:#203d63!important;color:#9bc2ff!important}
+body.dark-theme .divider{background:#33445b}
+body.dark-theme .section-label{color:#91a4bf}
+body.dark-theme .pagehead h2,body.dark-theme h2,body.dark-theme h3,body.dark-theme h4{color:#e5edf7}
+body.dark-theme .pagehead p,body.dark-theme p{color:#a8b7ca}
+body.dark-theme .card,body.dark-theme .faq,body.dark-theme .empty,body.dark-theme .ot-intro,body.dark-theme .ot-summary,body.dark-theme .ot-item,body.dark-theme .home-shortcut,body.dark-theme .render-ready-footer{background:#182538;border-color:#33445b;color:#e5edf7;box-shadow:none}
+body.dark-theme .faq-q,body.dark-theme .home-welcome{background:#20334d;color:#e5edf7}
+body.dark-theme .faq-a,body.dark-theme .home-shortcut small,body.dark-theme .home-welcome p,body.dark-theme .ot-intro p,body.dark-theme .ot-tabs small{color:#a8b7ca}
+body.dark-theme .pageicon,body.dark-theme .home-shortcut-icon,body.dark-theme .ot-icon{background:#263d5b;color:#b9d4ff}
+body.dark-theme input,body.dark-theme select,body.dark-theme textarea,body.dark-theme .search,body.dark-theme .faq-search,body.dark-theme .ot-search,body.dark-theme .positive-date input,body.dark-theme .control select,body.dark-theme .control input{background:#101b2b!important;color:#e5edf7!important;border-color:#435671!important}
+body.dark-theme input::placeholder,body.dark-theme textarea::placeholder{color:#8295af}
+body.dark-theme label,body.dark-theme .control label,body.dark-theme .positive-date label,body.dark-theme .ot-search-label{color:#b8c7d9}
+body.dark-theme table{color:#e5edf7;border-color:#3a4c64}
+body.dark-theme th{background:#263950!important;color:#e5edf7!important}
+body.dark-theme td{border-color:#33445b!important}
+body.dark-theme tr:nth-child(even){background:#1d2b40}
+body.dark-theme details,body.dark-theme summary{color:#e5edf7}
+body.dark-theme .status{background:#22334a;color:#c4d2e4}
+body.dark-theme .status.running{background:#18375b;color:#a9d0ff}
+body.dark-theme .status.success{background:#173b32;color:#9be0c1}
+body.dark-theme .status.error{background:#49252d;color:#ffb6bd}
+body.dark-theme .status.busy{background:#49391f;color:#f5d28e}
+body.dark-theme .copy{background:#203753;color:#a9cbff;border-color:#3e5c80}
+body.dark-theme .ot-tabs button{background:#182538;color:#e5edf7;border-color:#33445b}
+body.dark-theme .ot-tabs button.selected{background:#203d63;border-color:#4d8df2}
+body.dark-theme .ot-progress{background:#2b3a50}
+body.dark-theme .home-group-heading h3,body.dark-theme .home-shortcut strong{color:#e5edf7}
+body.dark-theme .render-ready-footer button{background:#203d63;color:#b9d4ff;border-color:#45658e}
+body.dark-theme [style*="background:#fff"],body.dark-theme [style*="background: #fff"],body.dark-theme [style*="background:white"]{background-color:#182538!important;color:#e5edf7!important;border-color:#33445b!important}
+body.dark-theme pre,body.dark-theme code{background:#101b2b!important;color:#d7e6fa!important;border-color:#33445b!important}
+body.dark-theme .modal,body.dark-theme [role="dialog"]{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important}
+body.dark-theme .run.secondary{background:#203d63!important;color:#c4dcff!important;border-color:#45658e!important}
+body.dark-theme .run.neutral{background:#2a394d!important;color:#e0e9f4!important;border-color:#46566b!important}
+body.dark-theme .run.outline{background:#1a2a40!important;color:#b9d4ff!important;border-color:#45658e!important}
+
+/* Additional coverage for legacy knowledge-base blocks and dynamically rendered dashboards. */
+body.dark-theme .view,body.dark-theme .view *{border-color:#33445b}
+body.dark-theme .view{color:#e5edf7}
+body.dark-theme .view [style*="background:#fff"],body.dark-theme .view [style*="background: #fff"],body.dark-theme .view [style*="background:white"],body.dark-theme .view [style*="background-color: rgb(255"],body.dark-theme .view div[style*="background"],body.dark-theme .view article[style*="background"],body.dark-theme .view section[style*="background"]{background-color:#182538!important;color:#e5edf7!important;border-color:#33445b!important;box-shadow:none!important}
+body.dark-theme .view [style*="color:#"],body.dark-theme .view [style*="color: #"],body.dark-theme .view [style*="color:rgb("],body.dark-theme .view [style*="color: rgb("]{color:#d6e2f1!important}
+body.dark-theme .view h1,body.dark-theme .view h2,body.dark-theme .view h3,body.dark-theme .view h4,body.dark-theme .view strong,body.dark-theme .view b,body.dark-theme .view label,body.dark-theme .view summary{color:#e5edf7!important}
+body.dark-theme .view a{color:#9fc5ff}
+body.dark-theme .view .script-card,body.dark-theme .view .script-block,body.dark-theme .view .script-item,body.dark-theme .view .call-script,body.dark-theme .view .refusal-card,body.dark-theme .view .rule-card,body.dark-theme .view .source-card,body.dark-theme .view .training-card,body.dark-theme .view .product-card,body.dark-theme .view .material-card,body.dark-theme .view .quick-nav,body.dark-theme .view .quick-navigation,body.dark-theme .view .dashboard-card,body.dark-theme .view .analytics-card,body.dark-theme .view .activity-item,body.dark-theme .view .log-item{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important;box-shadow:none!important}
+body.dark-theme .view .quick-nav a,body.dark-theme .view .quick-navigation a,body.dark-theme .view .quick-nav button,body.dark-theme .view .quick-navigation button{background:#203753!important;color:#c4dcff!important}
+body.dark-theme #boss-dashboard table,body.dark-theme #bossDashboard table,body.dark-theme #boss-dashboard .analytics,body.dark-theme #bossDashboard .analytics{background:#182538!important;color:#e5edf7!important}
+body.dark-theme #boss-dashboard tr:nth-child(odd),body.dark-theme #bossDashboard tr:nth-child(odd){background:#182538!important}
+body.dark-theme #boss-dashboard tr:nth-child(even),body.dark-theme #bossDashboard tr:nth-child(even){background:#1d2b40!important}
+body.dark-theme #boss-dashboard .activity-item:nth-child(even),body.dark-theme #bossDashboard .activity-item:nth-child(even),body.dark-theme #boss-dashboard .log-item:nth-child(even),body.dark-theme #bossDashboard .log-item:nth-child(even){background:#1d2b40!important;color:#e5edf7!important}
+body.dark-theme #boss-dashboard .activity-item,body.dark-theme #bossDashboard .activity-item,body.dark-theme #boss-dashboard .log-item,body.dark-theme #bossDashboard .log-item{color:#e5edf7!important}
+body.dark-theme .view button:not(.run):not(.theme-toggle):not(.copy){color:#e5edf7}
+
+/* Sidebar: explicitly restore light-theme navigation text after leaving dark mode. */
+body:not(.dark-theme) .layout>aside,
+body:not(.dark-theme) .layout>aside .home,
+body:not(.dark-theme) .layout>aside .navitem,
+body:not(.dark-theme) .layout>aside .sub,
+body:not(.dark-theme) .layout>aside .group-title{color:#1b2b43!important}
+body:not(.dark-theme) .layout>aside .section-label{color:#8193ad!important}
+body:not(.dark-theme) .layout>aside .active-menu{color:#075de7!important}
+/* Global light-theme text recovery for dynamically rendered section content. */
+body:not(.dark-theme) .view :is(h1,h2,h3,h4,h5,h6,p,span,strong,b,em,label,small,li,dt,dd,td,th,summary,legend,figcaption,blockquote){color:#1b2b43!important}
+body:not(.dark-theme) .view :is(button,a,button *,a *,input,select,textarea,svg,[role="button"],.run,.status,.badge,.tag,.pill){color:inherit!important}
+body:not(.dark-theme) .view :is(p,small,figcaption,.muted,.description,.subtitle,.hint,.help-text){color:#64748b!important}
+body:not(.dark-theme) .view a{color:#1d4ed8!important}
+/* Explicit light-theme heading colors: prevent dark-mode white headings from leaking after a theme switch. */
+body:not(.dark-theme) .view h1,
+body:not(.dark-theme) .view h2,
+body:not(.dark-theme) .view h3,
+body:not(.dark-theme) .view h4,
+body:not(.dark-theme) .view .pagehead h2,
+body:not(.dark-theme) .view .home-group-heading h3,
+body:not(.dark-theme) .view .home-shortcut strong,
+body:not(.dark-theme) .view strong,
+body:not(.dark-theme) .view b,
+body:not(.dark-theme) .brand h1,
+body:not(.dark-theme) .group-title{color:#1b2b43!important}
+body:not(.dark-theme) .section-label{color:#8193ad!important}
+body:not(.dark-theme) .view .pagehead p,
+body:not(.dark-theme) .view .home-group-heading p{color:#7184a2!important}
+/* Final dark-theme corrections for call scripts and call-training intro. */
+body.dark-theme .call-page-nav{background:#182538!important;background-image:none!important;border-color:#33445b!important;color:#e5edf7!important;box-shadow:none!important}
+body.dark-theme .call-page-nav .call-nav-title{color:#e5edf7!important}
+body.dark-theme .call-page-nav .call-nav-btn{background:#203753!important;background-image:none!important;color:#d9e7fa!important;border-color:#405875!important}
+body.dark-theme .call-page-nav .call-nav-btn:hover{background:#294767!important;color:#fff!important}
+body.dark-theme #callTrainingApp .ct-intro{background:#182538!important;background-image:none!important;border-color:#33445b!important;color:#e5edf7!important;box-shadow:none!important}
+body.dark-theme #callTrainingApp .ct-intro-icon{background:#263d5b!important;background-image:none!important;color:#d9e7fa!important}
+body.dark-theme #callTrainingApp .ct-intro h3{color:#e5edf7!important}
+body.dark-theme #callTrainingApp .ct-intro p{color:#a8b7ca!important}
+body.dark-theme #callTrainingApp .ct-import{background:#182538!important;background-image:none!important;border-color:#33445b!important}
+body.dark-theme #callTrainingApp .ct-import strong{color:#d9e7fa!important}
+/* Explicit theme palettes for remaining shared interface components. */
+body.dark-theme .top .brand h1{color:#e5edf7!important}
+body.dark-theme .top .brand p{color:#a5b4c8!important}
+body:not(.dark-theme) .top .brand h1{color:#1b2b43!important}
+body:not(.dark-theme) .top .brand p{color:#7184a2!important}
+
+body.dark-theme #taskBoardApp .task-deadline-presets button{background:#203753!important;color:#c4dcff!important;border-color:#405875!important}
+body.dark-theme #taskBoardApp .task-deadline-presets button:hover{background:#294767!important;color:#fff!important}
+
+body.dark-theme #quickRequestsApp .qr-tabs button{background:#1d2b40!important;color:#d7e2f0!important;border-color:#405875!important}
+body.dark-theme #quickRequestsApp .qr-tabs button.selected{background:#203b60!important;color:#b9d4ff!important;border-color:#5b91e8!important}
+body.dark-theme #quickRequestsApp .qr-panel{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important;box-shadow:none!important}
+body.dark-theme #quickRequestsApp .qr-grid label{color:#d7e2f0!important}
+body.dark-theme #quickRequestsApp .qr-grid input,
+body.dark-theme #quickRequestsApp .qr-grid select,
+body.dark-theme #quickRequestsApp .qr-grid textarea{background:#101d2e!important;color:#e5edf7!important;border-color:#405875!important}
+body.dark-theme #quickRequestsApp .qr-grid input::placeholder,
+body.dark-theme #quickRequestsApp .qr-grid textarea::placeholder{color:#8296b0!important;opacity:1!important}
+body.dark-theme #quickRequestsApp .qr-note{background:#203753!important;color:#c4d7ef!important}
+body.dark-theme #quickRequestsApp .qr-remember,
+body.dark-theme #quickRequestsApp #qr-status{color:#a5b4c8!important}
+body:not(.dark-theme) #quickRequestsApp .qr-grid input::placeholder,
+body:not(.dark-theme) #quickRequestsApp .qr-grid textarea::placeholder{color:#8494a8!important;opacity:1!important}
+
+body.dark-theme #refusalContent .refusal-nav,
+body.dark-theme #refusalContent .refusal-card,
+body.dark-theme #refusalContent .refusal-step,
+body.dark-theme #refusalContent .refusal-reason,
+body.dark-theme #refusalContent .refusal-note,
+body.dark-theme #refusalContent .refusal-how,
+body.dark-theme #refusalContent .refusal-stage{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important;box-shadow:none!important}
+body.dark-theme #refusalContent .refusal-nav a{background:#203753!important;color:#c4dcff!important;border-color:#405875!important}
+body.dark-theme #refusalContent .refusal-section-title,
+body.dark-theme #refusalContent h3,
+body.dark-theme #refusalContent strong,
+body.dark-theme #refusalContent b{color:#e5edf7!important}
+body.dark-theme #refusalContent p,
+body.dark-theme #refusalContent .refusal-step-body,
+body.dark-theme #refusalContent .refusal-stage div{color:#c3d0e0!important}
+body.dark-theme #refusalContent a{color:#9fc5ff!important}
+
+body.dark-theme #scripts .scripts-folders,
+body.dark-theme #scripts .scripts-content,
+body.dark-theme #scripts .script-card,
+body.dark-theme #scripts .call-cell,
+body.dark-theme #scripts .call-group,
+body.dark-theme #scripts .call-common{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important;box-shadow:none!important}
+body.dark-theme #scripts .script-folder{background:transparent!important;color:#c4d3e5!important}
+body.dark-theme #scripts .script-folder.selected{background:#203b60!important;color:#b9d4ff!important}
+body.dark-theme #scripts .scripts-content-head{border-color:#33445b!important}
+body.dark-theme #scripts .scripts-content-head h3,
+body.dark-theme #scripts .script-card-head strong,
+body.dark-theme #scripts .call-nav-title,
+body.dark-theme #scripts .call-section-title{color:#e5edf7!important}
+body.dark-theme #scripts .script-card-head,
+body.dark-theme #scripts .script-num,
+body.dark-theme #scripts .call-section .call-cell{background:#203753!important;color:#c4dcff!important;border-color:#405875!important}
+body.dark-theme #scripts .script-text,
+body.dark-theme #scripts .call-cell-text,
+body.dark-theme #scripts .call-script-body,
+body.dark-theme #scripts .call-common{color:#d1dceb!important}
+body.dark-theme #scripts .scripts-content-head p,
+body.dark-theme #scripts .script-category-label,
+body.dark-theme #scripts .script-total,
+body.dark-theme #scripts .call-side-label,
+body.dark-theme #scripts .call-detail-label{color:#a5b4c8!important}
+
+body.dark-theme #techfaq .faq-search{background:#101d2e!important;color:#e5edf7!important;border-color:#405875!important}
+body.dark-theme #techfaq .faq-search::placeholder{color:#8296b0!important;opacity:1!important}
+body.dark-theme #techfaq .faq,
+body.dark-theme #techfaq .faq-q,
+body.dark-theme #techfaq .faq-a,
+body.dark-theme #techfaq #faqList>div{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important}
+body.dark-theme #techfaq .faq-q{background:#203753!important;color:#e5edf7!important}
+body.dark-theme #techfaq p,
+body.dark-theme #techfaq span{color:#c3d0e0!important}
+
+body.dark-theme #upsellItem>div,
+body.dark-theme #upsellSearchResults>button{background:#182538!important;color:#e5edf7!important;border-color:#405875!important}
+body.dark-theme #upsellItem h3,
+body.dark-theme #upsellItem strong,
+body.dark-theme #upsellSearchResults strong{color:#e5edf7!important}
+body.dark-theme #upsellItem p,
+body.dark-theme #upsellItem span,
+body.dark-theme #upsellSearchResults small{color:#c3d0e0!important}
+body.dark-theme #upsellItem a{color:#9fc5ff!important}
+body.dark-theme #upsellItem img,
+body.dark-theme #upsellSearchResults img{background:#101d2e!important}
+
+body:not(.dark-theme) #refusalContent .refusal-nav,
+body:not(.dark-theme) #refusalContent .refusal-card,
+body:not(.dark-theme) #refusalContent .refusal-step,
+body:not(.dark-theme) #refusalContent .refusal-reason,
+body:not(.dark-theme) #refusalContent .refusal-note,
+body:not(.dark-theme) #refusalContent .refusal-how,
+body:not(.dark-theme) #refusalContent .refusal-stage{color:#1b2b43!important}
+body:not(.dark-theme) #scripts .scripts-folders,
+body:not(.dark-theme) #scripts .scripts-content,
+body:not(.dark-theme) #scripts .script-card,
+body:not(.dark-theme) #scripts .call-cell{color:#1b2b43!important}
+body:not(.dark-theme) #quickRequestsApp .qr-panel{color:#1b2b43!important}
+body:not(.dark-theme) #upsellItem{color:#1b2b43!important}
+/* CSS-owned controls: keep their palette out of the inline dark-mode scanner. */
+body:not(.dark-theme) .view input[type="date"],
+body:not(.dark-theme) .view input[type="time"]{
+ color-scheme:light!important;color:#1b2b43!important;background:#fff!important;border-color:#cbd9eb!important
+}
+body.dark-theme .view input[type="date"],
+body.dark-theme .view input[type="time"]{
+ color-scheme:dark!important;color:#e5edf7!important;background:#182538!important;border-color:#33445b!important
+}
+body:not(.dark-theme) .view .status{background:#f5f8fc!important;color:#506985!important}
+body:not(.dark-theme) .view .status.running{background:#edf5ff!important;color:#1260d6!important}
+body:not(.dark-theme) .view .status.success{background:#eaf8f1!important;color:#16704f!important}
+body:not(.dark-theme) .view .status.error{background:#fff0f1!important;color:#b9323b!important}
+body:not(.dark-theme) .view .status.busy{background:#fff7e8!important;color:#9a6418!important}
+body.dark-theme .view .status{background:#1d2b40!important;color:#d7e2f0!important;border-color:#33445b!important}
+body.dark-theme .view .status.running{background:#1d3555!important;color:#9bc2ff!important}
+body.dark-theme .view .status.success{background:#173a32!important;color:#8de0b6!important}
+body.dark-theme .view .status.error{background:#442b36!important;color:#ffb6c1!important}
+body.dark-theme .view .status.busy{background:#423725!important;color:#f4cb83!important}
+body:not(.dark-theme) #taskBoardApp .task-deadline-title,
+body:not(.dark-theme) #taskBoardApp .task-form label{color:#1b2b43!important}
+body.dark-theme #taskBoardApp .task-deadline-title,
+body.dark-theme #taskBoardApp .task-form label{color:#e5edf7!important}
+body:not(.dark-theme) #taskBoardApp .task-deadline-presets span,
+body:not(.dark-theme) #taskBoardApp .task-meta,
+body:not(.dark-theme) #taskBoardApp .task-muted{color:#7184a2!important}
+body.dark-theme #taskBoardApp .task-deadline-presets span,
+body.dark-theme #taskBoardApp .task-meta,
+body.dark-theme #taskBoardApp .task-muted{color:#a5b4c8!important}
+body:not(.dark-theme) #taskBoardApp .task-due{color:#2663b2!important}
+body:not(.dark-theme) #taskBoardApp .task-due.task-overdue{color:#c02f43!important}
+body:not(.dark-theme) #taskBoardApp .task-due.task-soon{color:#ad6500!important}
+body.dark-theme #taskBoardApp .task-due{color:#9bc2ff!important}
+body.dark-theme #taskBoardApp .task-due.task-overdue{color:#ff9eae!important}
+body.dark-theme #taskBoardApp .task-due.task-soon{color:#f4cb83!important}
+/* Explicit light palette for native calendar/time controls, task-board deadline fields and run statuses. */
+body:not(.dark-theme) .view input[type="date],
+body:not(.dark-theme) .view input[type="time"],
+body:not(.dark-theme) #taskBoardApp input[type="date"],
+body:not(.dark-theme) #taskBoardApp input[type="time"]{
+ color-scheme:light!important;
+ color:#1b2b43!important;
+ background-color:#fff!important;
+ border-color:#cbd9eb!important;
+}
+body:not(.dark-theme) #taskBoardApp .task-deadline-title,
+body:not(.dark-theme) #taskBoardApp .task-form label,
+body:not(.dark-theme) #taskBoardApp .task-deadline-fields label{color:#1b2b43!important}
+body:not(.dark-theme) #taskBoardApp .task-deadline-presets span{color:#607896!important}
+body:not(.dark-theme) #taskBoardApp .task-form,
+body:not(.dark-theme) #taskBoardApp .task-card{color:#1b2b43!important;background:#fff!important;border-color:#dce6f3!important}
+body:not(.dark-theme) #taskBoardApp .task-card h3,
+body:not(.dark-theme) #taskBoardApp .task-archive summary{color:#1b2b43!important}
+body:not(.dark-theme) #taskBoardApp .task-card p{color:#455b79!important}
+body:not(.dark-theme) #taskBoardApp .task-due{color:#2663b2!important}
+body:not(.dark-theme) #taskBoardApp .task-due.task-overdue{color:#c02f43!important}
+body:not(.dark-theme) #taskBoardApp .task-due.task-soon{color:#ad6500!important}
+body:not(.dark-theme) #taskBoardApp .task-deadline-presets button{background:#e9f1ff!important;color:#1453a5!important;border-color:#c9daf4!important}
+body:not(.dark-theme) #taskBoardApp .task-secondary{background:#e9f1ff!important;color:#1453a5!important}
+
+body:not(.dark-theme) #taskBoardApp .task-meta,
+body:not(.dark-theme) #taskBoardApp .task-muted{color:#7184a2!important}
+body:not(.dark-theme) .view .status,
+body:not(.dark-theme) .view [role="status"]{color:#1b2b43!important}
+body:not(.dark-theme) .view .status.running{color:#1453a5!important}
+body:not(.dark-theme) .view .status.success{color:#176a43!important}
+body:not(.dark-theme) .view .status.error{color:#b42335!important}
+@media(max-width:900px){.theme-toggle{margin-left:auto;min-width:0;padding:10px 12px}.theme-toggle-label{display:none}}
+</style></style></head><body><header class="top"><div class="logo">⚡</div><div class="brand"><h1>Технічний відділ</h1><p>Автоматизації та робочі процеси</p></div><button id="themeToggle" type="button" class="theme-toggle" aria-label="Увімкнути темну тему" aria-pressed="false"><span class="theme-toggle-icon">🌙</span><span class="theme-toggle-label">Темна тема</span></button></header><div class="layout"><aside><div class="home active-menu" data-view="home">⌂ &nbsp; Головна</div><div class="group-title">🗄️ База даних</div><div class="sub" data-view="scripts">💬 Скрипти</div><div class="sub" data-view="upsell">🧩 Супутні</div><div class="sub" data-view="templates">▤ Шаблони відповідей</div><div class="sub" data-view="techfaq">❔ Питання про роботу Тех.Відділу</div><div class="sub" data-view="training">📖 Навчальні матеріали</div><div class="divider"></div><div class="section-label">Відділи</div><div class="navitem">📞 Продзвін</div><div class="sub" data-view="ktv">• КТВ</div><div class="sub" data-view="reviews">• Відгуки</div><div class="sub" data-view="call-review-check">• Перевірка відгуків</div><div class="navitem">👥 Операційні менеджери</div><div class="sub" data-view="dorobky">• Доробки</div><div class="sub" data-view="ordercount">• Звіт по кількості замовлень</div><div class="sub" data-view="product-site-reviews">• Відгуки про товар</div><div class="navitem">⭐ Негативні відгуки</div><div class="sub" data-view="negative-reviews">• Вигрузка відгуків</div><div class="sub" data-view="negative-new-shops">• Нові магазини</div><div class="sub" data-view="negative-analytics">• Аналітика та показник роботи</div></aside><main>
 <section class="view" id="techfaq"><div class="pagehead"><div class="pageicon">❔</div><div><h2>Питання про роботу Тех.Відділу</h2><p>Готові відповіді на часті питання клієнтів щодо технічного відділу.</p></div></div><div class="faq-tools"><input id="faqSearch" class="faq-search" placeholder="Пошук по питаннях та відповідях..."></div><div id="faqList"></div></section>
 <section class="view" id="ktv"><div class="pagehead"><div class="pageicon">📞</div><div><h2>Продзвін — КТВ</h2><p>Вивантаження замовлень для команди продзвону.</p></div></div><div class="card"><div class="control"><label>Тип вивантаження</label><select id="exportMode"><option value="partial">Неповна вигрузка</option><option value="full">Повна вигрузка</option></select></div><button class="run" onclick="runMain(1,'ktvStatus')">▶ Запустити КТВ</button><div class="status" id="ktvStatus">Готово до запуску.</div></div></section>
 <section class="view" id="reviews"><div class="pagehead"><div class="pageicon">💭</div><div><h2>Продзвін — Відгуки</h2><p>Вивантаження замовлень для роботи з відгуками.</p></div></div><div class="card"><div class="control"><label>Дата замовлень</label><input type="date" id="reviewsDate"></div><button class="run" onclick="runMain(3,'reviewsStatus')">▶ Запустити Відгуки</button><div class="status" id="reviewsStatus">Готово до запуску.</div></div></section>
@@ -55,7 +329,7 @@ button.run.outline:hover:not(:disabled){background:#f4f8ff!important}
 <button class="run" id="upsellImport" type="button" hidden>Підтвердити повне оновлення</button>
 </div><div class="status" id="upsellStatus">Готово.</div></div>
 <div class="card"><h3>🔎 Знайти основний товар</h3><input id="upsellSearch" type="search" placeholder="Введіть назву або артикул…" style="width:100%;max-width:650px;padding:12px;border:1px solid #ccd9e9;border-radius:10px;font:inherit"><p id="upsellSearchHint" style="color:#64748b;font-size:13px;margin:8px 0">Завантажуємо каталог товарів…</p><div class="upsell-browser"><div class="upsell-results-pane"><div id="upsellSearchResults"></div></div><div class="upsell-detail-pane"><div id="upsellItem"><div class="empty" style="padding:24px;text-align:center;color:#64748b">Оберіть товар зі списку, щоб переглянути його супутні позиції.</div></div></div></div></div>
-</section></main></div><script>
+</section><div id="renderReadyFooter" class="render-ready-footer"><button id="renderReadyButton" type="button" onclick="checkRenderReady()">🟡 Перевірити готовність Render</button><p>Перевірка доступності сервера перед запуском важких процесів.</p></div></main></div><script>
 const API='/api',timers={};function showView(id,el){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active-menu'));document.getElementById(id)?.classList.add('active');el?.classList.add('active-menu')}document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>showView(el.dataset.view,el));function setStatus(id,type,text){let e=document.getElementById(id);if(e){e.className='status '+type;e.textContent=text}}async function jf(url,o){let r=await fetch(url,o),raw=await r.text(),d;try{d=JSON.parse(raw)}catch(e){d=null}if(r.status===429)throw Error('Сервер повернув обмеження запитів (429). Зверніться до адміністратора для перевірки журналів Render.');if(!r.ok&&d?.status!=='busy')throw Error(d?.message||'Помилка сервера HTTP '+r.status);if(!d)throw Error('Сервер повернув неочікувану відповідь HTTP '+r.status);return d}function bodyFor(n){if(n===1)return{export_mode:exportMode.value};if(n===3)return{reviews_date:reviewsDate.value};if(n===4)return{rework_slot:reworkSlot.value};return{}}async function runMain(n,id){let b=bodyFor(n);if(n===3&&!b.reviews_date)return setStatus(id,'error','❌ Виберіть дату.');setStatus(id,'running','⏳ Запускаємо...');try{let d=await jf(API+'/run/'+n,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(d.status==='started'){setStatus(id,'running','⏳ Процес виконується...');poll(id)}else setStatus(id,'busy','⚠️ '+d.message)}catch(e){setStatus(id,'error','❌ '+e.message)}}function poll(id){clearInterval(timers[id]);timers[id]=setInterval(async()=>{try{let d=await jf(API+'/status');if(d.status==='running')setStatus(id,'running','⏳ '+d.message);else if(d.status==='success'||d.status==='error'){clearInterval(timers[id]);setStatus(id,d.status,(d.status==='success'?'✅ ':'❌ ')+d.message)}}catch(e){clearInterval(timers[id]);setStatus(id,'error','❌ '+e.message)}},2000)}async function runNegative(n,id){let since=n==='reviews'?negativeReviewsDate.value:'';if(n==='reviews'&&!since)return setStatus(id,'error','❌ Виберіть дату.');setStatus(id,'running','⏳ Запускаємо...');try{let d=await jf(API+'/negative/run/'+n,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({since,until:since})});setStatus(id,d.status==='started'?'running':'busy','⏳ '+d.message)}catch(e){setStatus(id,'error','❌ '+e.message)}}async function runNewShopsReviews(){
  const id='negativeNewShopsStatus';
  setStatus(id,'running','⏳ Запускаємо вигрузку нових магазинів...');
@@ -178,4 +452,144 @@ async function writeLifestyleAnalytics(){
 }
 async function runOrderCount(){setStatus('orderCountStatus','running','⏳ Формуємо звіт...');try{let d=await jf(API+'/operations/order-count-report',{method:'POST'});setStatus('orderCountStatus','success','✅ '+d.message)}catch(e){setStatus('orderCountStatus','error','❌ '+e.message)}}
 let faq=[];function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot',"'":'&#39;'}[m]))}function renderFAQ(q=''){q=q.toLowerCase().trim();let rows=faq.filter(x=>(x.questions.join(' ')+x.answer).toLowerCase().includes(q));faqList.innerHTML=rows.map((x,i)=>`<article class="faq"><div class="faq-q">${esc(x.questions[0])}<div class="variants">${x.questions.slice(1).map(v=>'Також можуть запитати: '+esc(v)).join('\n')}</div></div><div class="faq-a"><button class="copy" onclick="navigator.clipboard.writeText(faq[${faq.indexOf(x)}].answer);this.textContent='✓ Скопійовано';setTimeout(()=>this.textContent='▣ Скопіювати',1200)">▣ Скопіювати</button>${esc(x.answer)}</div></article>`).join('')||'<div class="empty">Нічого не знайдено.</div>'}fetch('data/tech-faq.json').then(r=>r.json()).then(d=>{faq=d;renderFAQ()});faqSearch.oninput=e=>renderFAQ(e.target.value);function localDateValue(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),day=String(date.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}let t=new Date(),d=new Date(t),yesterday=new Date(t);d.setDate(t.getDate()-7);yesterday.setDate(t.getDate()-1);reviewsDate.value=localDateValue(d);negativeReviewsDate.value=localDateValue(yesterday);document.getElementById("productSiteReviewsDate").value=localDateValue(yesterday);document.getElementById("callReviewSince").value=localDateValue(yesterday);document.getElementById("callReviewUntil").value=localDateValue(yesterday);
-</script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="upsell.js?v=3"></script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="upsell.js?v=3"></script><script>
+(function(){
+ let running=false;
+ window.checkRenderReady=async function(){
+  if(running)return;
+  running=true;
+  const button=document.getElementById('renderReadyButton');
+  if(!button){running=false;return}
+  button.disabled=true;
+  const started=Date.now(),maxMs=150000;
+  let attempt=0,last='Сервер запускається';
+  try{
+   while(Date.now()-started<maxMs){
+    attempt++;
+    button.textContent='⏳ Запускаємо Render… ('+Math.floor((Date.now()-started)/1000)+' с)';
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),22000);
+    try{
+     const res=await fetch('/api/healthz?check='+Date.now(),{cache:'no-store',signal:controller.signal});
+     const type=res.headers.get('content-type')||'';
+     if(res.ok&&type.includes('application/json')){
+      const data=await res.json();
+      if(data.status==='ok'&&data.service==='teh-new'){
+       button.textContent='🟢 Render готовий до роботи';
+       return;
+      }
+     }
+     if(type.includes('text/html')&&(res.status===403||res.status===429||res.status===503)){
+      last='Cloudflare повернув сторінку перевірки (HTTP '+res.status+')';
+     }else last='HTTP '+res.status;
+    }catch(e){last=e.name==='AbortError'?'Сервер ще прокидається':e.message}
+    finally{clearTimeout(timer)}
+    await new Promise(resolve=>setTimeout(resolve,4000));
+   }
+   button.textContent='🔴 Render недоступний — повторити';
+   alert('Не вдалося підтвердити готовність Render за 2,5 хвилини. '+last+'. Спробуйте ще раз пізніше. Якщо Cloudflare вимагає перевірку браузера, її потрібно пройти вручну.');
+  }finally{running=false;button.disabled=false}
+ };
+ // Start the wake-up check once per page load, without user interaction.
+ // It only performs safe GET requests to /api/healthz; never starts exports or sends replies.
+ const autoWake=()=>{if(document.getElementById('renderReadyButton'))window.checkRenderReady()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',autoWake,{once:true});
+ else autoWake();
+})();
+</script><script><script>
+(function(){
+ const key='teh-site-theme';
+ const button=document.getElementById('themeToggle');
+ const savedStyles=new WeakMap();
+ let observer=null,scanning=false;
+ const lightColor=c=>{
+  if(!c||c==='transparent'||c==='rgba(0, 0, 0, 0)')return false;
+  const m=c.match(/rgba?\\(([^)]+)\\)/);if(!m)return false;
+  const v=m[1].split(',').slice(0,3).map(x=>parseFloat(x.trim()));
+  return v.length===3&&Math.min(...v)>205;
+ };
+ const darkText=c=>{
+  const m=(c||'').match(/rgba?\\(([^)]+)\\)/);if(!m)return false;
+  const v=m[1].split(',').slice(0,3).map(x=>parseFloat(x.trim()));
+  return v.length===3&&(0.2126*v[0]+0.7152*v[1]+0.0722*v[2])<115;
+ };
+ function scan(root=document.body){
+  if(scanning||!document.body.classList.contains('dark-theme'))return;
+  scanning=true;
+  const wasDark=true;document.body.classList.remove('dark-theme');
+  const nodes=[];
+  if(root.nodeType===1)nodes.push(root);
+  if(root.querySelectorAll)nodes.push(...root.querySelectorAll('*'));
+  for(const el of nodes){
+   if(!el.isConnected||['SCRIPT','STYLE','LINK','META'].includes(el.tagName))continue;
+   // Native date/time controls and operational statuses use explicit CSS in both themes.
+   // Do not stamp temporary dark colors onto them as inline !important styles.
+   if(el.matches('input[type="date"],input[type="time"],.view .status,#taskBoardApp .task-deadline-title,#taskBoardApp .task-form label,#taskBoardApp .task-deadline-presets span,#taskBoardApp .task-deadline-presets button,#taskBoardApp .task-due,#taskBoardApp .task-meta,#taskBoardApp .task-muted,.top .brand *,#quickRequestsApp *,#refusalContent *,#scripts .scripts-folders *,#scripts .scripts-content *,#scripts .call-cell *,#scripts .call-group *,#scripts .call-common *,#techfaq .faq-search,#techfaq .faq *,#upsellItem *,#upsellSearchResults *'))continue;
+   let old=savedStyles.get(el);
+   if(old){
+    for(const prop of ['backgroundColor','color','borderColor']){
+     const css=prop.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v=old[prop];
+     if(v[0])el.style.setProperty(css,v[0],v[1]);else el.style.removeProperty(css);
+    }
+   }else{
+    old={backgroundColor:[el.style.getPropertyValue('background-color'),el.style.getPropertyPriority('background-color')],color:[el.style.getPropertyValue('color'),el.style.getPropertyPriority('color')],borderColor:[el.style.getPropertyValue('border-color'),el.style.getPropertyPriority('border-color')]};
+    savedStyles.set(el,old);
+   }
+   const cs=getComputedStyle(el),bg=cs.backgroundColor,color=cs.color,border=cs.borderColor;
+   if(lightColor(bg))el.style.setProperty('background-color','#182538','important');
+   const purpleStars=el.tagName==='SPAN'&&/^★+$/.test((el.textContent||'').trim())&&/8b5cf6/i.test(el.getAttribute('style')||'');
+   const flagControl=el.tagName==='LABEL'&&el.title==='Виключити з автоматичних відповідей';
+   if(flagControl){const checked=!!el.querySelector('input[type=checkbox]:checked');el.style.setProperty('background-color',checked?'#563047':'#30445f','important');el.style.setProperty('border-color',checked?'#bd789e':'#607b9d','important');const flag=el.querySelector('span');if(flag){flag.style.setProperty('filter','none','important');flag.style.setProperty('opacity','1','important');}}
+   if(darkText(color)&&!purpleStars)el.style.setProperty('color','#e5edf7','important');
+   if(lightColor(border))el.style.setProperty('border-color','#33445b','important');
+  }
+  document.body.classList.add('dark-theme');
+  scanning=false;
+ }
+ function restore(){
+  if(observer){observer.disconnect();observer=null;}
+  document.body.querySelectorAll('*').forEach(el=>{
+   const old=savedStyles.get(el);if(!old)return;
+   for(const prop of ['backgroundColor','color','borderColor']){
+    const css=prop.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v=old[prop];
+    if(v[0])el.style.setProperty(css,v[0],v[1]);else el.style.removeProperty(css);
+   }
+   savedStyles.delete(el);
+  });
+ }
+ function enableObserver(){
+  if(observer)observer.disconnect();
+  observer=new MutationObserver(records=>{
+   for(const rec of records)for(const node of rec.addedNodes)if(node.nodeType===1)scan(node);
+   for(const rec of records)if(rec.type==='attributes'&&rec.target!==document.body)scan(rec.target);
+  });
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+ }
+ function apply(theme){
+  const dark=theme==='dark';
+  if(dark){
+   document.body.classList.add('dark-theme');
+   scan(document.body);
+   enableObserver();
+  }else{
+   if(observer){observer.disconnect();observer=null;}
+   document.body.classList.remove('dark-theme');
+   restore();
+  }
+  document.documentElement.style.colorScheme=dark?'dark':'light';
+  if(button){
+   button.setAttribute('aria-pressed',String(dark));
+   button.setAttribute('aria-label',dark?'Увімкнути світлу тему':'Увімкнути темну тему');
+   const icon=button.querySelector('.theme-toggle-icon'),label=button.querySelector('.theme-toggle-label');
+   if(icon)icon.textContent=dark?'☀️':'🌙';
+   if(label)label.textContent=dark?'Світла тема':'Темна тема';
+  }
+ }
+ let saved='light';try{saved=localStorage.getItem(key)==='dark'?'dark':'light';}catch(e){}
+ apply(saved);
+ if(button)button.addEventListener('click',function(){
+  const next=document.body.classList.contains('dark-theme')?'light':'dark';
+  apply(next);try{localStorage.setItem(key,next);}catch(e){}
+ });
+})();
+</script></script></body></html>
