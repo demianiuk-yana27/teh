@@ -1866,6 +1866,108 @@ body.dark-theme #callTrainingApp .ct-intro h3{color:#e5edf7!important}
 body.dark-theme #callTrainingApp .ct-intro p{color:#a8b7ca!important}
 body.dark-theme #callTrainingApp .ct-import{background:#182538!important;background-image:none!important;border-color:#33445b!important}
 body.dark-theme #callTrainingApp .ct-import strong{color:#d9e7fa!important}
+/* Explicit theme palettes for remaining shared interface components. */
+body.dark-theme .top .brand h1{color:#e5edf7!important}
+body.dark-theme .top .brand p{color:#a5b4c8!important}
+body:not(.dark-theme) .top .brand h1{color:#1b2b43!important}
+body:not(.dark-theme) .top .brand p{color:#7184a2!important}
+
+body.dark-theme #taskBoardApp .task-deadline-presets button{background:#203753!important;color:#c4dcff!important;border-color:#405875!important}
+body.dark-theme #taskBoardApp .task-deadline-presets button:hover{background:#294767!important;color:#fff!important}
+
+body.dark-theme #quickRequestsApp .qr-tabs button{background:#1d2b40!important;color:#d7e2f0!important;border-color:#405875!important}
+body.dark-theme #quickRequestsApp .qr-tabs button.selected{background:#203b60!important;color:#b9d4ff!important;border-color:#5b91e8!important}
+body.dark-theme #quickRequestsApp .qr-panel{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important;box-shadow:none!important}
+body.dark-theme #quickRequestsApp .qr-grid label{color:#d7e2f0!important}
+body.dark-theme #quickRequestsApp .qr-grid input,
+body.dark-theme #quickRequestsApp .qr-grid select,
+body.dark-theme #quickRequestsApp .qr-grid textarea{background:#101d2e!important;color:#e5edf7!important;border-color:#405875!important}
+body.dark-theme #quickRequestsApp .qr-grid input::placeholder,
+body.dark-theme #quickRequestsApp .qr-grid textarea::placeholder{color:#8296b0!important;opacity:1!important}
+body.dark-theme #quickRequestsApp .qr-note{background:#203753!important;color:#c4d7ef!important}
+body.dark-theme #quickRequestsApp .qr-remember,
+body.dark-theme #quickRequestsApp #qr-status{color:#a5b4c8!important}
+body:not(.dark-theme) #quickRequestsApp .qr-grid input::placeholder,
+body:not(.dark-theme) #quickRequestsApp .qr-grid textarea::placeholder{color:#8494a8!important;opacity:1!important}
+
+body.dark-theme #refusalContent .refusal-nav,
+body.dark-theme #refusalContent .refusal-card,
+body.dark-theme #refusalContent .refusal-step,
+body.dark-theme #refusalContent .refusal-reason,
+body.dark-theme #refusalContent .refusal-note,
+body.dark-theme #refusalContent .refusal-how,
+body.dark-theme #refusalContent .refusal-stage{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important;box-shadow:none!important}
+body.dark-theme #refusalContent .refusal-nav a{background:#203753!important;color:#c4dcff!important;border-color:#405875!important}
+body.dark-theme #refusalContent .refusal-section-title,
+body.dark-theme #refusalContent h3,
+body.dark-theme #refusalContent strong,
+body.dark-theme #refusalContent b{color:#e5edf7!important}
+body.dark-theme #refusalContent p,
+body.dark-theme #refusalContent .refusal-step-body,
+body.dark-theme #refusalContent .refusal-stage div{color:#c3d0e0!important}
+body.dark-theme #refusalContent a{color:#9fc5ff!important}
+
+body.dark-theme #scripts .scripts-folders,
+body.dark-theme #scripts .scripts-content,
+body.dark-theme #scripts .script-card,
+body.dark-theme #scripts .call-cell,
+body.dark-theme #scripts .call-group,
+body.dark-theme #scripts .call-common{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important;box-shadow:none!important}
+body.dark-theme #scripts .script-folder{background:transparent!important;color:#c4d3e5!important}
+body.dark-theme #scripts .script-folder.selected{background:#203b60!important;color:#b9d4ff!important}
+body.dark-theme #scripts .scripts-content-head{border-color:#33445b!important}
+body.dark-theme #scripts .scripts-content-head h3,
+body.dark-theme #scripts .script-card-head strong,
+body.dark-theme #scripts .call-nav-title,
+body.dark-theme #scripts .call-section-title{color:#e5edf7!important}
+body.dark-theme #scripts .script-card-head,
+body.dark-theme #scripts .script-num,
+body.dark-theme #scripts .call-section .call-cell{background:#203753!important;color:#c4dcff!important;border-color:#405875!important}
+body.dark-theme #scripts .script-text,
+body.dark-theme #scripts .call-cell-text,
+body.dark-theme #scripts .call-script-body,
+body.dark-theme #scripts .call-common{color:#d1dceb!important}
+body.dark-theme #scripts .scripts-content-head p,
+body.dark-theme #scripts .script-category-label,
+body.dark-theme #scripts .script-total,
+body.dark-theme #scripts .call-side-label,
+body.dark-theme #scripts .call-detail-label{color:#a5b4c8!important}
+
+body.dark-theme #techfaq .faq-search{background:#101d2e!important;color:#e5edf7!important;border-color:#405875!important}
+body.dark-theme #techfaq .faq-search::placeholder{color:#8296b0!important;opacity:1!important}
+body.dark-theme #techfaq .faq,
+body.dark-theme #techfaq .faq-q,
+body.dark-theme #techfaq .faq-a,
+body.dark-theme #techfaq #faqList>div{background:#182538!important;color:#e5edf7!important;border-color:#33445b!important}
+body.dark-theme #techfaq .faq-q{background:#203753!important;color:#e5edf7!important}
+body.dark-theme #techfaq p,
+body.dark-theme #techfaq span{color:#c3d0e0!important}
+
+body.dark-theme #upsellItem>div,
+body.dark-theme #upsellSearchResults>button{background:#182538!important;color:#e5edf7!important;border-color:#405875!important}
+body.dark-theme #upsellItem h3,
+body.dark-theme #upsellItem strong,
+body.dark-theme #upsellSearchResults strong{color:#e5edf7!important}
+body.dark-theme #upsellItem p,
+body.dark-theme #upsellItem span,
+body.dark-theme #upsellSearchResults small{color:#c3d0e0!important}
+body.dark-theme #upsellItem a{color:#9fc5ff!important}
+body.dark-theme #upsellItem img,
+body.dark-theme #upsellSearchResults img{background:#101d2e!important}
+
+body:not(.dark-theme) #refusalContent .refusal-nav,
+body:not(.dark-theme) #refusalContent .refusal-card,
+body:not(.dark-theme) #refusalContent .refusal-step,
+body:not(.dark-theme) #refusalContent .refusal-reason,
+body:not(.dark-theme) #refusalContent .refusal-note,
+body:not(.dark-theme) #refusalContent .refusal-how,
+body:not(.dark-theme) #refusalContent .refusal-stage{color:#1b2b43!important}
+body:not(.dark-theme) #scripts .scripts-folders,
+body:not(.dark-theme) #scripts .scripts-content,
+body:not(.dark-theme) #scripts .script-card,
+body:not(.dark-theme) #scripts .call-cell{color:#1b2b43!important}
+body:not(.dark-theme) #quickRequestsApp .qr-panel{color:#1b2b43!important}
+body:not(.dark-theme) #upsellItem{color:#1b2b43!important}
 /* CSS-owned controls: keep their palette out of the inline dark-mode scanner. */
 body:not(.dark-theme) .view input[type="date"],
 body:not(.dark-theme) .view input[type="time"]{
@@ -1966,7 +2068,7 @@ theme_script = """<script>
    if(!el.isConnected||['SCRIPT','STYLE','LINK','META'].includes(el.tagName))continue;
    // Native date/time controls and operational statuses use explicit CSS in both themes.
    // Do not stamp temporary dark colors onto them as inline !important styles.
-   if(el.matches('input[type="date"],input[type="time"],.view .status,#taskBoardApp .task-deadline-title,#taskBoardApp .task-form label,#taskBoardApp .task-deadline-presets span,#taskBoardApp .task-due,#taskBoardApp .task-meta,#taskBoardApp .task-muted'))continue;
+   if(el.matches('input[type="date"],input[type="time"],.view .status,#taskBoardApp .task-deadline-title,#taskBoardApp .task-form label,#taskBoardApp .task-deadline-presets span,#taskBoardApp .task-deadline-presets button,#taskBoardApp .task-due,#taskBoardApp .task-meta,#taskBoardApp .task-muted,.top .brand *,#quickRequestsApp *,#refusalContent *,#scripts .scripts-folders *,#scripts .scripts-content *,#scripts .call-cell *,#scripts .call-group *,#scripts .call-common *,#techfaq .faq-search,#techfaq .faq *,#upsellItem *,#upsellSearchResults *'))continue;
    let old=savedStyles.get(el);
    if(old){
     for(const prop of ['backgroundColor','color','borderColor']){
