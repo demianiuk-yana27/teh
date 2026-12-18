@@ -504,12 +504,12 @@ let faq=[];function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;',
  let observer=null,scanning=false;
  const lightColor=c=>{
   if(!c||c==='transparent'||c==='rgba(0, 0, 0, 0)')return false;
-  const m=c.match(/rgba?\\(([^)]+)\\)/);if(!m)return false;
+  const m=c.match(/rgba?\(([^)]+)\)/);if(!m)return false;
   const v=m[1].split(',').slice(0,3).map(x=>parseFloat(x.trim()));
   return v.length===3&&Math.min(...v)>205;
  };
  const darkText=c=>{
-  const m=(c||'').match(/rgba?\\(([^)]+)\\)/);if(!m)return false;
+  const m=(c||'').match(/rgba?\(([^)]+)\)/);if(!m)return false;
   const v=m[1].split(',').slice(0,3).map(x=>parseFloat(x.trim()));
   return v.length===3&&(0.2126*v[0]+0.7152*v[1]+0.0722*v[2])<115;
  };
