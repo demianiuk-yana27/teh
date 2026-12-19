@@ -266,9 +266,18 @@ def _edit_short_url(opener, csrf, opinion_id, kind, order_id=""):
     raise ValueError("Prom не повернув коректне коротке посилання")
 
 def _candidate(opinion, kind, shop):
-    rating = opinion.get("rating")
-    if type(rating) is not int or rating not in (1, 2, 3):
+    # Prom may serialize the same whole-star rating as int, float, or string.
+    # Accept only exact whole values 1–3; reject booleans and fractional values.
+    raw_rating = opinion.get("rating")
+    if isinstance(raw_rating, bool):
         return None
+    try:
+        numeric_rating = float(raw_rating)
+    except (TypeError, ValueError):
+        return None
+    if not numeric_rating.is_integer() or int(numeric_rating) not in (1, 2, 3):
+        return None
+    rating = int(numeric_rating)
     company_id = opinion.get("companyId" if kind == "product" else "company_id")
     if str(company_id) != str(shop.id):
         raise ValueError("company_id не збігається з вибраним магазином")
