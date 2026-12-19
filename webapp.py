@@ -241,7 +241,7 @@ def _operational_shops(tab_name):
 def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_ids=None):
     global negative_status
     try:
-        if process_name in {"reviews", "new-shops"}:
+        if process_name in {"reviews", "new-shops", "repair-links"}:
             # Reuse the confirmed account/company mapping already used by
             # positive reviews. Never guess an account ID from company_id.
             login_map = _positive_login_map()
@@ -263,10 +263,18 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
                 destination_spreadsheet_id="16BqyyMUyTNiQaibRVyd-qXzo_XdAzxCvURPfBtGoiJg",
                 login_map=login_map, progress_callback=update_shop_progress,
                 shop_worksheet=(_NEW_NEGATIVE_SHOPS_TAB if process_name == "new-shops" else _NEGATIVE_SHOPS_TAB),
-                retry_shop_ids=retry_shop_ids, links_only=False,
+                retry_shop_ids=retry_shop_ids, links_only=(process_name == "repair-links"),
                 excluded_shop_names=("Velora",) if process_name == "new-shops" else ())
-            message = (
-                "✅ Результат вигрузки. "
+            if process_name == "repair-links":
+                message = (
+                    "Довантаження посилань завершено. "
+                    f"Додано посилань: {result.get('repaired_links', 0)}; "
+                    f"не вдалося зіставити або отримати: {max(0, result.get('missing_links', 0) - result.get('repaired_links', 0))}. "
+                    f"Пропущено магазинів: {result['skipped']}; неповних перевірок: {result['incomplete']}. "
+                )
+            else:
+                message = (
+                    "Результат вигрузки. "
                 f"Знайдено: компанія — {result['collected_company']}, товари — {result['collected_product']}; "
                 f"додано нових: компанія — {result['written_company']}, товари — {result['written_product']} "
                 f"(разом {result['written']}); "
@@ -301,8 +309,8 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
             raise ValueError("Невідомий процес негативних відгуків.")
         from export_events import report_export
         report_export(
-            "Негативні відгуки — Нові магазини" if process_name == "new-shops" else "Негативні відгуки", run_id, result["written"],
-            "відгуків" if process_name in {"reviews", "new-shops"} else "магазинів" if process_name == "analytics" else "замовлень",
+            "Негативні відгуки — Нові магазини" if process_name == "new-shops" else "Негативні відгуки", run_id, result.get("written", result.get("repaired_links", 0)),
+            "посилань" if process_name == "repair-links" else "відгуків" if process_name in {"reviews", "new-shops"} else "магазинів" if process_name == "analytics" else "замовлень",
             message,
         )
         negative_status = {
@@ -316,7 +324,7 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
             "retry_shop_ids": result.get("failed_shop_ids", []) if process_name in {"reviews", "new-shops"} else [],
             "retry_shop_names": result.get("incomplete_shops", []) if process_name in {"reviews", "new-shops"} else [],
             "retry_available": bool(result.get("failed_shop_ids")) if process_name in {"reviews", "new-shops"} else False,
-            "count": result["written"],
+            "count": result.get("written", result.get("repaired_links", 0)),
             "unit": "відгуків" if process_name == "reviews" else "магазинів" if process_name == "analytics" else "замовлень",
         }
     except Exception as exc:
