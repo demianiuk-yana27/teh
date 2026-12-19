@@ -241,6 +241,29 @@ def _deleted_by_buyer(opinion):
     return False
 
 
+def _edit_short_url(opener, csrf, opinion_id, kind):
+    """Return a verified Prom edit URL for one opinion; never guess a URL."""
+    payload = {"opinion_id": int(opinion_id)}
+    data = _read(opener, "https://my.prom.ua/cms/opinions/get_short_url", payload, csrf, max_attempts=2)
+    def find_url(node):
+        if isinstance(node, dict):
+            for key in ("short_url", "shortUrl", "url", "edit_url", "editUrl"):
+                value = node.get(key)
+                if isinstance(value, str) and value.startswith("https://"):
+                    return value
+            for value in node.values():
+                found = find_url(value)
+                if found: return found
+        elif isinstance(node, list):
+            for value in node:
+                found = find_url(value)
+                if found: return found
+        return ""
+    url = find_url(data)
+    if not url: raise ValueError("Prom не повернув посилання редагування для відгуку " + str(opinion_id))
+    return url
+
+
 def _candidate(opinion, kind, shop):
     rating = opinion.get("rating")
     if type(rating) is not int or rating not in (1, 2, 3):
@@ -367,9 +390,11 @@ def collect_shop(shop, account, since, until=""):
                 if dt and start <= dt and (end is None or dt <= end):
                     candidate = _candidate(opinion, kind, shop)
                     if candidate:
-                        # Edit-link generation is temporarily disabled: Prom's
-                        # short-link endpoint is unreliable and slows exports.
-                        candidate["editUrl"] = ""
+                        if not candidate.get("deletedByBuyer"):
+                            try:
+                                candidate["editUrl"] = _edit_short_url(opener, csrf, candidate["reviewId"], kind)
+                            except Exception as link_exc:
+                                print(f"[negative-reviews] {kind} opinion {candidate['reviewId']}: edit link unavailable: {type(link_exc).__name__}: {link_exc}", flush=True)
                         found.append(candidate)
             total = int(pagination.get("num_pages") or 1)
             if page >= total or (ordered and dates and max(dates) < start):
