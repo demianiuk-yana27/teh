@@ -308,7 +308,7 @@ def _repair_links(book, sheet_name, reviews):
     year = int(reviews[0]["date"].split(".")[-1])
 
     def order_number(value):
-        match = re.search(r"\\d{6,12}", str(value or ""))
+        match = re.search(r"\d{6,12}", str(value or ""))
         return match.group(0) if match else ""
 
     def base_key(date_value, shop_value, order_value):
@@ -320,7 +320,7 @@ def _repair_links(book, sheet_name, reviews):
     def body_signature(value):
         # Keep letters and digits only: ignore rating decorations, emoji,
         # punctuation, line breaks and spacing differences.
-        return tuple(re.findall(r"[^\\W_]+", str(value or "").casefold(), flags=re.UNICODE))
+        return tuple(re.findall(r"[^\W_]+", str(value or "").casefold(), flags=re.UNICODE))
 
     sheet_groups = {}
     for idx, row in enumerate(rows[2:], 3):
@@ -339,7 +339,7 @@ def _repair_links(book, sheet_name, reviews):
         key = base_key(review.get("date"), review.get("shopName"), review.get("orderId"))
         if not key:
             continue
-        body = f"⭐ {review['rating']}/5" + (f"\\n{review['text']}" if review.get("text") else "")
+        body = f"⭐ {review['rating']}/5" + (f"\n{review['text']}" if review.get("text") else "")
         review_groups.setdefault(key, []).append({
             "review": review,
             "signature": body_signature(body),
