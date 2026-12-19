@@ -304,7 +304,7 @@ def _repair_links(book, sheet_name, reviews):
     if not reviews:
         return 0
 
-    rows = sheet.get("A:L", value_render_option="FORMULA")
+    rows = sheet.get("A:L")
     year = int(reviews[0]["date"].split(".")[-1])
 
     def order_number(value):
@@ -379,7 +379,7 @@ def _repair_links(book, sheet_name, reviews):
 
     count = 0
     for row_number, expected_key, edit_url in matches_to_write:
-        current = sheet.get(f"A{row_number}:L{row_number}", value_render_option="FORMULA")
+        current = sheet.get(f"A{row_number}:L{row_number}")
         if not current:
             continue
         padded = list(current[0]) + [""] * (12 - len(current[0]))
