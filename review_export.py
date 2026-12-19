@@ -294,31 +294,107 @@ def _write_reviews(book, sheet_name, reviews, separated_sheets=None):
 
 
 def _repair_links(book, sheet_name, reviews):
-    sheet=book.worksheet(sheet_name)
-    if not reviews: return 0
-    rows=sheet.get("A:L", value_render_option="FORMULA")
-    year=int(reviews[0]["date"].split(".")[-1])
-    def identity(row):
-        p=list(row)+[""]*12
-        return (_sheet_review_date(p[6],year),normalize_name(p[7]),str(p[3]).strip(),str(p[8]).strip())
-    candidates={}
+    """Fill blank edit-link cells using a safe order/date/shop match.
+
+    Review text is used to disambiguate duplicate order/date/shop groups, but
+    harmless differences in emoji, punctuation and whitespace do not block a
+    unique match.
+    """
+    sheet = book.worksheet(sheet_name)
+    if not reviews:
+        return 0
+
+    rows = sheet.get("A:L", value_render_option="FORMULA")
+    year = int(reviews[0]["date"].split(".")[-1])
+
+    def order_number(value):
+        match = re.search(r"\\d{6,12}", str(value or ""))
+        return match.group(0) if match else ""
+
+    def base_key(date_value, shop_value, order_value):
+        date = _sheet_review_date(date_value, year)
+        shop = normalize_name(shop_value)
+        order = order_number(order_value)
+        return (date, shop, order) if date and shop and order else None
+
+    def body_signature(value):
+        # Keep letters and digits only: ignore rating decorations, emoji,
+        # punctuation, line breaks and spacing differences.
+        return tuple(re.findall(r"[^\\W_]+", str(value or "").casefold(), flags=re.UNICODE))
+
+    sheet_groups = {}
+    for idx, row in enumerate(rows[2:], 3):
+        padded = list(row) + [""] * (12 - len(row))
+        if str(padded[11] or "").strip():
+            continue
+        key = base_key(padded[6], padded[7], padded[3])
+        if key:
+            sheet_groups.setdefault(key, []).append({
+                "row": idx,
+                "signature": body_signature(padded[8]),
+            })
+
+    review_groups = {}
     for review in reviews:
-        body=f"⭐ {review['rating']}/5"+(f"\n{review['text']}" if review["text"] else "")
-        k=(review["date"],normalize_name(review["shopName"]),str(review.get("orderId") or ""),body.strip())
-        if k[2]: candidates.setdefault(k,[]).append(review)
-    count=0
-    for idx,row in enumerate(rows[2:],3):
-        p=list(row)+[""]*12
-        if p[11]!="": continue
-        k=identity(row)
-        matches=candidates.get(k,[])
-        if len(matches)!=1: continue
-        review=matches[0]
-        if review.get("deletedByBuyer") or not review.get("editUrl"):continue
-        current=sheet.get(f"A{idx}:L{idx}",value_render_option="FORMULA")
-        if not current or identity(current[0])!=k or (list(current[0])+[""]*12)[11]!="":continue
-        sheet.update(range_name=f"L{idx}",values=[[review["editUrl"]]],value_input_option="RAW")
-        count+=1
+        key = base_key(review.get("date"), review.get("shopName"), review.get("orderId"))
+        if not key:
+            continue
+        body = f"⭐ {review['rating']}/5" + (f"\\n{review['text']}" if review.get("text") else "")
+        review_groups.setdefault(key, []).append({
+            "review": review,
+            "signature": body_signature(body),
+        })
+
+    matches_to_write = []
+    ambiguous = 0
+    for key, sheet_items in sheet_groups.items():
+        candidates = review_groups.get(key, [])
+        if not candidates:
+            continue
+
+        # A single row and a single API review are unambiguous by order/date/shop.
+        if len(sheet_items) == 1 and len(candidates) == 1:
+            pairs = [(sheet_items[0], candidates[0])]
+        else:
+            # For duplicates, require a unique normalized text match on both sides.
+            rows_by_text = {}
+            reviews_by_text = {}
+            for item in sheet_items:
+                rows_by_text.setdefault(item["signature"], []).append(item)
+            for item in candidates:
+                reviews_by_text.setdefault(item["signature"], []).append(item)
+            pairs = []
+            for signature, matching_rows in rows_by_text.items():
+                matching_reviews = reviews_by_text.get(signature, [])
+                if len(matching_rows) == 1 and len(matching_reviews) == 1:
+                    pairs.append((matching_rows[0], matching_reviews[0]))
+            if not pairs and (len(sheet_items) > 1 or len(candidates) > 1):
+                ambiguous += 1
+
+        for sheet_item, candidate_item in pairs:
+            review = candidate_item["review"]
+            if review.get("deletedByBuyer") or not str(review.get("editUrl") or "").startswith("https://"):
+                continue
+            matches_to_write.append((sheet_item["row"], key, review["editUrl"]))
+
+    count = 0
+    for row_number, expected_key, edit_url in matches_to_write:
+        current = sheet.get(f"A{row_number}:L{row_number}", value_render_option="FORMULA")
+        if not current:
+            continue
+        padded = list(current[0]) + [""] * (12 - len(current[0]))
+        current_key = base_key(padded[6], padded[7], padded[3])
+        if current_key != expected_key or str(padded[11] or "").strip():
+            continue
+        sheet.update(range_name=f"L{row_number}", values=[[edit_url]], value_input_option="RAW")
+        count += 1
+
+    print(
+        f"[negative-reviews] link repair sheet={sheet_name}: "
+        f"blank_rows={sum(len(items) for items in sheet_groups.values())}, "
+        f"unique_matches={len(matches_to_write)}, written={count}, ambiguous_groups={ambiguous}",
+        flush=True,
+    )
     return count
 
 def run_review_export(spreadsheet_id, since, until="", destination_spreadsheet_id=None, login_map=None, progress_callback=None, shop_worksheet="Список магазинів", retry_shop_ids=None, links_only=False, excluded_shop_names=None):
