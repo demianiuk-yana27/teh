@@ -241,28 +241,29 @@ def _deleted_by_buyer(opinion):
     return False
 
 
-def _edit_short_url(opener, csrf, opinion_id, kind):
-    """Return a verified Prom edit URL for one opinion; never guess a URL."""
-    payload = {"opinion_id": int(opinion_id)}
-    data = _read(opener, "https://my.prom.ua/cms/opinions/get_short_url", payload, csrf, max_attempts=2)
-    def find_url(node):
-        if isinstance(node, dict):
-            for key in ("short_url", "shortUrl", "url", "edit_url", "editUrl"):
-                value = node.get(key)
-                if isinstance(value, str) and value.startswith("https://"):
-                    return value
-            for value in node.values():
-                found = find_url(value)
-                if found: return found
-        elif isinstance(node, list):
-            for value in node:
-                found = find_url(value)
-                if found: return found
-        return ""
-    url = find_url(data)
-    if not url: raise ValueError("Prom не повернув посилання редагування для відгуку " + str(opinion_id))
-    return url
-
+def _edit_short_url(opener, csrf, opinion_id, kind, order_id=""):
+    """Resolve a verified buyer-facing review URL through Prom's GET shortener."""
+    if not str(opinion_id).isdigit():
+        raise ValueError("Немає коректного ID відгуку")
+    if kind == "product":
+        target = "https://prom.ua/product-opinions/edit/" + str(opinion_id)
+    elif kind == "company":
+        if not str(order_id).isdigit():
+            raise ValueError("Для відгуку компанії немає ID замовлення")
+        target = ("https://prom.ua/product-opinions/edit/" + str(opinion_id)
+                  + "?order_id=" + str(order_id))
+    else:
+        raise ValueError("Невідомий тип відгуку")
+    shortener = ("https://my.prom.ua/cms/opinions/get_short_url?"
+                 + urllib.parse.urlencode({"url": target}))
+    result = _read(opener, shortener)
+    short = result.get("shortUrl") or result.get("short_url")
+    if isinstance(short, str):
+        parsed = urllib.parse.urlsplit(short)
+        if (parsed.scheme == "https" and parsed.netloc == "prom.ua"
+                and parsed.path.startswith("/s/") and len(parsed.path) > 3):
+            return short
+    raise ValueError("Prom не повернув коректне коротке посилання")
 
 def _candidate(opinion, kind, shop):
     rating = opinion.get("rating")
@@ -392,7 +393,7 @@ def collect_shop(shop, account, since, until=""):
                     if candidate:
                         if not candidate.get("deletedByBuyer"):
                             try:
-                                candidate["editUrl"] = _edit_short_url(opener, csrf, candidate["reviewId"], kind)
+                                candidate["editUrl"] = _edit_short_url(opener, csrf, candidate["reviewId"], kind, candidate.get("orderId") or "")
                             except Exception as link_exc:
                                 print(f"[negative-reviews] {kind} opinion {candidate['reviewId']}: edit link unavailable: {type(link_exc).__name__}: {link_exc}", flush=True)
                         found.append(candidate)
