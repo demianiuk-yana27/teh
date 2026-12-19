@@ -135,6 +135,8 @@ body.dark-theme .top .brand h1{color:#e5edf7!important}
 body.dark-theme .top .brand p{color:#a5b4c8!important}
 body:not(.dark-theme) .top .brand h1{color:#1b2b43!important}
 body:not(.dark-theme) .top .brand p{color:#7184a2!important}
+body:not(.dark-theme) header.top .brand h1{color:#1b2b43!important}
+body.dark-theme header.top .brand h1{color:#e5edf7!important}
 
 body.dark-theme #taskBoardApp .task-deadline-presets button{background:#203753!important;color:#c4dcff!important;border-color:#405875!important}
 body.dark-theme #taskBoardApp .task-deadline-presets button:hover{background:#294767!important;color:#fff!important}
@@ -531,7 +533,7 @@ let faq=[];function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;',
    if(!el.isConnected||['SCRIPT','STYLE','LINK','META'].includes(el.tagName))continue;
    // Native date/time controls and operational statuses use explicit CSS in both themes.
    // Do not stamp temporary dark colors onto them as inline !important styles.
-   if(el.matches('input[type="date"],input[type="time"],.view .status,#taskBoardApp .task-deadline-title,#taskBoardApp .task-form label,#taskBoardApp .task-deadline-presets span,#taskBoardApp .task-deadline-presets button,#taskBoardApp .task-due,#taskBoardApp .task-meta,#taskBoardApp .task-muted,.top .brand *,#quickRequestsApp *,#refusalContent *,#scripts .scripts-folders *,#scripts .scripts-content *,#scripts .call-cell *,#scripts .call-group *,#scripts .call-common *,#techfaq .faq-search,#techfaq .faq *,#upsellItem *,#upsellSearchResults *'))continue;
+   if(el.matches('input[type="date"],input[type="time"],.view .status,#taskBoardApp .task-deadline-title,#taskBoardApp .task-form label,#taskBoardApp .task-deadline-presets span,#taskBoardApp .task-deadline-presets button,#taskBoardApp .task-due,#taskBoardApp .task-meta,#taskBoardApp .task-muted,.top .brand *,#ttnApp *,#quickRequestsApp *,#refusalContent *,#scripts .scripts-folders *,#scripts .scripts-content *,#scripts .call-cell *,#scripts .call-group *,#scripts .call-common *,#techfaq .faq-search,#techfaq .faq *,#upsellItem *,#upsellSearchResults *'))continue;
    let old=savedStyles.get(el);
    if(old){
     for(const prop of ['backgroundColor','color','borderColor']){
