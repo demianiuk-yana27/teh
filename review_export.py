@@ -384,8 +384,11 @@ def run_review_export(spreadsheet_id, since, until="", destination_spreadsheet_i
             collected_count[kind] += len(reviews)
             try:
                 missing_links += sum(not x.get("editUrl") and not x.get("deletedByBuyer") for x in reviews)
-                if not links_only:
+                if links_only:
+                    repaired += _repair_links(book, sheet_names[kind], reviews)
+                else:
                     written[kind] += _write_reviews(book, sheet_names[kind], reviews, separated_sheets)
+                    repaired += _repair_links(book, sheet_names[kind], reviews)
             except Exception as exc:
                 failed_shop_ids.append(str(shop.id))
                 incomplete += 1
