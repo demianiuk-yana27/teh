@@ -282,7 +282,7 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
                 f"товари — {result['collected_product'] - result['written_product']}. "
                 f"Пропущено магазинів: {result['skipped']}; неповних перевірок: {result['incomplete']}."
             )
-            if result["written"] == 0 and not result.get("incomplete") and not result.get("skipped"):
+            if process_name != "repair-links" and result["written"] == 0 and not result.get("incomplete") and not result.get("skipped"):
                 if result["collected_company"] + result["collected_product"] == 0:
                     message = "🎉 Негативних відгуків не знайдено! " + message
                 else:
@@ -325,7 +325,7 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
             "retry_shop_names": result.get("incomplete_shops", []) if process_name in {"reviews", "new-shops"} else [],
             "retry_available": bool(result.get("failed_shop_ids")) if process_name in {"reviews", "new-shops"} else False,
             "count": result.get("written", result.get("repaired_links", 0)),
-            "unit": "відгуків" if process_name == "reviews" else "магазинів" if process_name == "analytics" else "замовлень",
+            "unit": "посилань" if process_name == "repair-links" else "відгуків" if process_name in {"reviews", "new-shops"} else "магазинів" if process_name == "analytics" else "замовлень",
         }
     except Exception as exc:
         traceback.print_exc()
