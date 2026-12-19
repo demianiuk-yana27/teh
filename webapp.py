@@ -268,8 +268,9 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
             if process_name == "repair-links":
                 message = (
                     "Довантаження посилань завершено. "
-                    f"Додано посилань: {result.get('repaired_links', 0)}; "
-                    f"не вдалося зіставити або отримати: {max(0, result.get('missing_links', 0) - result.get('repaired_links', 0))}. "
+                    f"Знайдено відгуків: компанія — {result.get('collected_company', 0)}, товари — {result.get('collected_product', 0)}; "
+                    f"додано посилань: {result.get('repaired_links', 0)}; "
+                    f"без отриманого посилання: {max(0, result.get('missing_links', 0) - result.get('repaired_links', 0))}. "
                     f"Пропущено магазинів: {result['skipped']}; неповних перевірок: {result['incomplete']}. "
                 )
             else:
