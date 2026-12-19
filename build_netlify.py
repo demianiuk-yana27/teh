@@ -1233,7 +1233,7 @@ negative_export_fix = r'''<script>
   const repairButton = document.createElement('button');
   repairButton.type='button';repairButton.className='run';repairButton.textContent='Довантажити відсутні посилання';
   if(exportButton) retryButton.insertAdjacentElement('afterend',repairButton);
-  repairButton.addEventListener('click',()=>window.runNegative('repair-links','negativeReviewsStatus'));
+  repairButton.addEventListener('click',()=>window.runNegative('repair-links','negativeResult'));
   let retryState = null;
   function syncRetry(state){
     retryState = state?.retry_available && state?.process === 'reviews' ? state : null;
