@@ -621,12 +621,13 @@ let faq=[];function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;',
 </script><script>
 (function(){
 const groups=[...document.querySelectorAll('[data-nav-group]')];
-function openGroup(group){groups.forEach(g=>{const yes=g===group;g.classList.toggle('open',yes);});}
+function openGroup(group){groups.forEach(g=>g.classList.toggle('open',g===group));}
+function toggleGroup(group){const shouldOpen=!group.classList.contains('open');groups.forEach(g=>g.classList.toggle('open',shouldOpen&&g===group));}
 groups.forEach(g=>{
 const title=g.querySelector('.nav-group-title');
 title?.addEventListener('click',e=>{
-if(e.target.closest('[data-view="training"]')){openGroup(g);return;}
-e.preventDefault();openGroup(g);
+if(e.target.closest('[data-view="training"]')){toggleGroup(g);return;}
+e.preventDefault();toggleGroup(g);
 });
 g.querySelectorAll('.nav-group-items [data-view]').forEach(item=>item.addEventListener('click',()=>openGroup(g)));
 g.querySelectorAll('[data-training-open],[data-training-operations]').forEach(item=>item.addEventListener('click',()=>openGroup(g)));
