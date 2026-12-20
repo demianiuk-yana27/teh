@@ -260,8 +260,11 @@ def _write_catalog_marks(results):
         if status=="відгук видалено":
             label="видалений"
         elif status=="оцінку змінено" and result.get("current_rating") in (3,4,5):
-            label=("редагували на 3 зірки" if result["current_rating"]==3
-                   else "редагували на 4/5 зірок")
+            label={
+                3: "редагували на 3 зірки",
+                4: "редагували на 4 зірки",
+                5: "редагували на 5 зірок",
+            }[result["current_rating"]]
         else:
             continue
         grouped[result["tab"]][int(result["row"])]=label
