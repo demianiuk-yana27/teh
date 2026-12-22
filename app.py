@@ -1101,47 +1101,41 @@ CALL_PROM_NAME_ALIASES = {
     "toyvo": "ToyVo",
     "botreba": "BoTreba",
 }
-# Subset of names is sufficient to classify the destination tab;
-# it is determined from the CRM name before canonicalization.
-CALL_GROUP_YELLOW = {
-    "borniatco", "laggi market", "trendvibe", "yellow monkey", "bybka_shop",
-}
-CALL_GROUP_NEW = {
-    "vdalo shop",
-    "огошоп",
-    "хапай",
-    "требасик",
-    "вибирайко",
-    "диванія",
-    "дивокрам",
-}
-CALL_GROUP_DROP = {
-    "shopik", "croko", "vsemarket", "hataspace", "zevs-market - дроп",
-    "trendomania -дроп", "megashop -дроп", "toyvo - дроп",
-    "yatka -дроп", "botreba дроп", "fenix-ua - дроп", "easyshop-дроп",
-    "botreba -дроп", "two birds", "moods",
-}
-
-def _canonicalize_call_shop_names(filtered_df, client):
-    filtered_df = filtered_df.copy()
-    # Read the authoritative Prom names from the company's operational directory.
-    # This also keeps new names in sync without editing the CRM export code.
+def _load_call_shop_directory(client):
+    """Load store names and their destination groups from the A:H directory."""
     shop_rows = client.open_by_key(
         "1B8aq-wNhaCoDAGm_nbOu36GNQp8y0ovAkYoO7pjvxMA"
     ).worksheet("Продзвін - відгуки").get("A:H")
+
     prom_names = {}
+    group_by_name = {}
+    group_columns = (
+        (0, "Yellow/Laggi/Born/Bybka/TrendVibe"),
+        (2, "Наші"),
+        (4, "Нові"),
+        (6, "Дроп"),
+    )
     for shop_row in shop_rows[1:]:
         cells = (shop_row + [""] * 8)[:8]
-        for column in (0, 2, 4, 6):
+        for column, group in group_columns:
             name = str(cells[column]).strip()
             if name:
-                prom_names[name.casefold()] = name
-    filtered_df["Магазин"] = filtered_df["Магазин"].map(
-        lambda value: (
-            prom_names.get(CALL_PROM_NAME_ALIASES.get(str(value).strip().casefold(), str(value).strip()).casefold())
-            or CALL_PROM_NAME_ALIASES.get(str(value).strip().casefold(), str(value).strip())
-        )
-    )
+                key = name.casefold()
+                prom_names[key] = name
+                group_by_name[key] = group
+
+    return prom_names, group_by_name
+
+
+def _canonicalize_call_shop_names(filtered_df, prom_names):
+    filtered_df = filtered_df.copy()
+
+    def canonical_name(value):
+        raw_name = str(value).strip()
+        alias_name = CALL_PROM_NAME_ALIASES.get(raw_name.casefold(), raw_name)
+        return prom_names.get(alias_name.casefold(), alias_name)
+
+    filtered_df["Магазин"] = filtered_df["Магазин"].map(canonical_name)
     return filtered_df
 
 
@@ -1249,16 +1243,19 @@ def process_three(selected_date=None):
 
     if "Магазин" in filtered_df.columns:
         filtered_df = filtered_df.copy()
-        # Keep routing based on CRM names before replacing them with Prom titles.
-        crm_keys = filtered_df["Магазин"].fillna("").astype(str).str.strip().str.casefold()
-        filtered_df["_call_target"] = crm_keys.map(
-            lambda name: (
-                "Yellow/Laggi/Born/Bybka/TrendVibe" if name in CALL_GROUP_YELLOW else
-                "Нові" if name in CALL_GROUP_NEW else
-                "Дроп" if name in CALL_GROUP_DROP else "Наші"
-            )
-        )
-        filtered_df = _canonicalize_call_shop_names(filtered_df, get_gspread_client())
+        client = get_gspread_client()
+        prom_names, group_by_name = _load_call_shop_directory(client)
+
+        def resolve_call_shop(value):
+            raw_name = str(value).strip()
+            alias_name = CALL_PROM_NAME_ALIASES.get(raw_name.casefold(), raw_name)
+            canonical = prom_names.get(alias_name.casefold(), alias_name)
+            # Unknown/unlisted CRM shops retain the previous default destination.
+            return canonical, group_by_name.get(canonical.casefold(), "Наші")
+
+        resolved = filtered_df["Магазин"].map(resolve_call_shop)
+        filtered_df["Магазин"] = resolved.map(lambda item: item[0])
+        filtered_df["_call_target"] = resolved.map(lambda item: item[1])
         filtered_df = filtered_df.sort_values(by="Магазин", ascending=True)
 
     if filtered_df.empty:
