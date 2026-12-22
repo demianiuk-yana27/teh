@@ -1098,13 +1098,12 @@ def process_three(selected_date=None):
 
     new_stores = [
         "Vdalo Shop",
-        "Velora",
-        "сирник",
         "ОгоШоп",
         "Хапай",
         "Требасик",
         "Вибирайко",
-        "Покупайко",
+        "Диванія",
+        "Дивокрам",
     ]
 
     drop_stores = [
