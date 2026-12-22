@@ -1107,8 +1107,13 @@ CALL_GROUP_YELLOW = {
     "borniatco", "laggi market", "trendvibe", "yellow monkey", "bybka_shop",
 }
 CALL_GROUP_NEW = {
-    "vdalo shop", "velora", "сирник", "огошоп", "хапай", "требасик",
-    "вибирайко", "покупайко", "praktix", "mixora", "пiде", "піде",
+    "vdalo shop",
+    "огошоп",
+    "хапай",
+    "требасик",
+    "вибирайко",
+    "диванія",
+    "дивокрам",
 }
 CALL_GROUP_DROP = {
     "shopik", "croko", "vsemarket", "hataspace", "zevs-market - дроп",
