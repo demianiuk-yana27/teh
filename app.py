@@ -1002,7 +1002,8 @@ def process_one(export_mode="partial"):
     ).worksheet("КТВ")
 
     if not filtered_df.empty:
-        filtered_df = _canonicalize_call_shop_names(filtered_df, client)
+        prom_names, _ = _load_call_shop_directory(client)
+        filtered_df = _canonicalize_call_shop_names(filtered_df, prom_names)
 
     raw_values = (
         filtered_df[["Магазин", "№", "Статус"]]
