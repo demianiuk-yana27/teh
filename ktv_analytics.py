@@ -38,7 +38,7 @@ def metrics(c):
     b,e,i,k=(c[x] for x in "BEIK")
     n=e+i+k
     def pct(a,b):return round(100*a/b,2) if b else None
-    return {"orders":b,"successful":n,"success_pct":pct(n,b),"agreed":e,"agreed_pct":pct(e,n),"saved":i,"saved_pct":pct(i,i+k),"refused":k,"refused_pct":pct(k,n)}
+    return {"orders":b,"successful":n,"success_pct":pct(n,b),"agreed":e,"agreed_pct":pct(e,n),"saved":i,"saved_pct":pct(i,i+k),"refused":k,"refused_pct":pct(k,n),"sms_sent":c["SMS"]}
 
 def run(since,until,write):
     client=get_client()
@@ -73,6 +73,7 @@ def run(since,until,write):
             if label in ("ок","ok"):c["E"]+=1
             elif label.startswith("врят"):c["I"]+=1
             elif label=="відмова":c["K"]+=1
+            if label=="смс":c["SMS"]+=1
     if not counts:raise ValueError("Немає датованих замовлень КТВ.")
     selected={}
     d=since
@@ -84,9 +85,9 @@ def run(since,until,write):
     book=client.open_by_key(TARGET)
     sheet=book.worksheet("Аналітика 2.0")
     if sheet.id!=1889689597:raise ValueError("Невірна вкладка аналітики.")
-    h=sheet.get("A1:N2")
-    # Current layout: grouped headings in row 1, individual metrics in row 2.
-    expected={(1,0):"дата",(1,1):"к-ть ктв",(0,2):"успішні",(0,4):"погодилися чекати",(0,8):"відмови",(0,12):"забрані загально",(1,2):"к-ть",(1,3):"%",(1,4):"к-ть",(1,5):"%",(1,6):"к-ть забраних",(1,7):"%",(1,8):"к-ть врятованих",(1,9):"%",(1,10):"к-ть не врятованих",(1,11):"%",(1,12):"к-ть",(1,13):"%"}
+    h=sheet.get("A1:Q2")
+    # Layout includes the SMS block in M:O and total collected in P:Q.
+    expected={(1,0):"дата",(1,1):"к-ть ктв",(0,2):"успішні",(0,4):"погодилися чекати",(0,8):"відмови",(0,12):"смс",(0,15):"забрані загально",(1,2):"к-ть",(1,3):"%",(1,4):"к-ть",(1,5):"%",(1,6):"к-ть забраних",(1,7):"%",(1,8):"к-ть врятованих",(1,9):"%",(1,10):"к-ть не врятованих",(1,11):"%",(1,12):"відправлено",(1,13):"забрано",(1,14):"%",(1,15):"к-ть",(1,16):"%"}
     mismatches=[]
     for (r,c),v in expected.items():
         actual=norm(at(h[r],c)) if r<len(h) else ""
@@ -98,7 +99,7 @@ def run(since,until,write):
         raise ValueError("Змінилися заголовки Аналітика 2.0: "+"; ".join(mismatches))
     # Locate only the exact dates requested by the user.
     # Monthly summary rows are optional and are never required for daily writes.
-    rows=sheet.get("A3:L",value_render_option="UNFORMATTED_VALUE")
+    rows=sheet.get("A3:Q",value_render_option="UNFORMATTED_VALUE")
     positions={}
     previous=FIRST
     for offset,values in enumerate(rows):
@@ -126,6 +127,7 @@ def run(since,until,write):
         if isinstance(old,(int,float)) and old>0 and d not in counts:
             raise ValueError("У джерелі зникли замовлення за "+str(d))
         for col in "BEIK":add(r,col,c[col])
+        add(r,"M",c["SMS"])
         add(r,"C",f"=E{r}+I{r}+K{r}")
         for col,expr in {"D":f"C{r}/B{r}","F":f"E{r}/C{r}","J":f"I{r}/(I{r}+K{r})","L":f"K{r}/C{r}"}.items():
             add(r,col,f'=IFERROR({expr};"")')
