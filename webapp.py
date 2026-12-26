@@ -80,6 +80,19 @@ def _negative_template():
                 📊 Аналітика та показник роботи
             </button>
 
+            <h4 style="margin-top:28px">Перевірка наявних відгуків</h4>
+            <div class="setting">
+                <label for="existingReviewsSince">📅 Дата початку:</label>
+                <input type="date" id="existingReviewsSince" value="{{ default_existing_reviews_since }}">
+            </div>
+            <div class="setting">
+                <label for="existingReviewsUntil">📅 Дата завершення:</label>
+                <input type="date" id="existingReviewsUntil" value="{{ default_existing_reviews_until }}">
+            </div>
+            <button class="btn" style="background:#b45309" onclick="runNegative('existing-reviews')">
+                🔎 Перевірка наявних відгуків
+            </button>
+
             <div id="negativeResult" style="margin-top:18px;font-weight:bold;white-space:pre-wrap"></div>
         </section>
 '''
@@ -123,11 +136,19 @@ function runNegative(processName) {
     } else if (processName === "order-check") {
         since = document.getElementById("orderCheckSince").value;
         until = document.getElementById("orderCheckUntil").value;
+    } else if (processName === "existing-reviews") {
+        since = document.getElementById("existingReviewsSince").value;
+        until = document.getElementById("existingReviewsUntil").value;
     }
 
-    if ((processName === "reviews" || processName === "order-check") && !since) {
+    if (["reviews", "order-check", "existing-reviews"].includes(processName) && !since) {
         result.style.color = "red";
-        result.innerText = processName === "reviews" ? "❌ Виберіть дату вигрузки." : "❌ Виберіть дату початку.";
+        result.innerText = "❌ Виберіть дату початку.";
+        return;
+    }
+    if (processName === "existing-reviews" && !until) {
+        result.style.color = "red";
+        result.innerText = "❌ Виберіть дату завершення.";
         return;
     }
 
@@ -198,11 +219,15 @@ def index_with_negative_reviews():
     default_reviews_date = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
     default_negative_until = datetime.now().strftime("%Y-%m-%d")
     default_negative_since = (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d")
+    default_existing_reviews_since = (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d")
+    default_existing_reviews_until = datetime.now().strftime("%Y-%m-%d")
     return render_template_string(
         _negative_template(),
         default_reviews_date=default_reviews_date,
         default_negative_since=default_negative_since,
         default_negative_until=default_negative_until,
+        default_existing_reviews_since=default_existing_reviews_since,
+        default_existing_reviews_until=default_existing_reviews_until,
     )
 
 
@@ -306,6 +331,31 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
                 f"Перевірено: {result['checked']}; позначено «є відгук»: {result['written']}; "
                 f"потребують уваги: {result['unresolved']}."
             )
+        elif process_name == "existing-reviews":
+            from negative_existing import run_existing_review_check
+            login_map = _positive_login_map()
+            if not login_map:
+                raise RuntimeError("Карта sign-to порожня у запущеній версії сервера.")
+            def update_existing_progress(current, total, detail):
+                negative_status.update({
+                    "running": True, "process": process_name, "status": "running",
+                    "message": "Магазин %s з %s: %s" % (current, total, detail),
+                    "run_id": run_id,
+                })
+            result = run_existing_review_check(
+                since, until, login_map, _operations_sheet_id(),
+                progress_callback=update_existing_progress,
+            )
+            message = (
+                "Перевірку наявних відгуків про компанію завершено. "
+                f"Перевірено: {result['checked']}; видалено: {result['deleted']}; "
+                f"відредаговано: {result['edited']}; без змін: {result['unchanged']}; "
+                f"не вдалося перевірити: {result['unresolved']}; "
+                f"пропущено через заповнений R: {result['skipped_filled']}; "
+                f"записано позначок: {result['written']}."
+            )
+            if result.get("errors"):
+                message += " Магазини з проблемами: " + "; ".join(result["errors"][:5]) + "."
         else:
             raise ValueError("Невідомий процес негативних відгуків.")
         from export_events import report_export
@@ -714,7 +764,7 @@ def negative_analytics_preview_get_status():
 @app.route("/negative/run/<process_name>", methods=["POST"])
 def run_negative(process_name):
     global negative_status
-    if process_name not in {"reviews", "new-shops", "analytics", "order-check", "repair-links"}:
+    if process_name not in {"reviews", "new-shops", "analytics", "order-check", "repair-links", "existing-reviews"}:
         return jsonify({"status": "error", "message": "Невідомий процес."}), 400
     data = request.get_json(silent=True) or {}
     since = str(data.get("since") or "").strip()
@@ -724,9 +774,9 @@ def run_negative(process_name):
         from datetime import datetime as _now_datetime
         since = _now_datetime.now(ZoneInfo("Europe/Kyiv")).strftime("%Y-%m-%d")
         until = since
-    if process_name in {"reviews", "order-check", "repair-links"} and not since:
+    if process_name in {"reviews", "order-check", "repair-links", "existing-reviews"} and not since:
         return jsonify({"status": "error", "message": "Виберіть дату."}), 400
-    if process_name in {"reviews", "repair-links"} and not until:
+    if process_name in {"reviews", "repair-links", "existing-reviews"} and not until:
         until = since
     if since and until and since > until:
         return jsonify({"status": "error", "message": "Дата початку не може бути пізнішою за дату завершення."}), 400
