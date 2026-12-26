@@ -361,7 +361,7 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
         from export_events import report_export
         report_export(
             "Негативні відгуки — Нові магазини" if process_name == "new-shops" else "Негативні відгуки", run_id, result.get("written", result.get("repaired_links", 0)),
-            "посилань" if process_name == "repair-links" else "відгуків" if process_name in {"reviews", "new-shops"} else "магазинів" if process_name == "analytics" else "замовлень",
+            "посилань" if process_name == "repair-links" else "відгуків" if process_name in {"reviews", "new-shops", "existing-reviews"} else "магазинів" if process_name == "analytics" else "замовлень",
             message,
         )
         negative_status = {
@@ -376,7 +376,7 @@ def _negative_worker(process_name, sheet_id, since, until, run_id, retry_shop_id
             "retry_shop_names": result.get("incomplete_shops", []) if process_name in {"reviews", "new-shops"} else [],
             "retry_available": bool(result.get("failed_shop_ids")) if process_name in {"reviews", "new-shops"} else False,
             "count": result.get("written", result.get("repaired_links", 0)),
-            "unit": "посилань" if process_name == "repair-links" else "відгуків" if process_name in {"reviews", "new-shops"} else "магазинів" if process_name == "analytics" else "замовлень",
+            "unit": "посилань" if process_name == "repair-links" else "відгуків" if process_name in {"reviews", "new-shops", "existing-reviews"} else "магазинів" if process_name == "analytics" else "замовлень",
         }
     except Exception as exc:
         traceback.print_exc()
