@@ -90,15 +90,14 @@ def run_existing_review_check(since_raw, until_raw, login_map, shop_book, progre
             errors.append(shop.name + " (немає sign-to ID)")
             continue
 
-        opener = None
-        auth_errors = []
+        openers = []
         for account in accounts:
             try:
                 opener, _ = _switch(account)
-                break
-            except Exception as exc:
-                auth_errors.append(type(exc).__name__)
-        if opener is None:
+                openers.append(opener)
+            except Exception:
+                continue
+        if not openers:
             stats["unavailable"] += len(items)
             errors.append(shop.name + " (не вдалося перемкнути магазин)")
             continue
@@ -109,33 +108,39 @@ def run_existing_review_check(since_raw, until_raw, login_map, shop_book, progre
                     group_index, total_groups,
                     f"{shop.name}: відгук {row_index}/{len(items)}"
                 )
-            try:
-                hit = _direct_review(opener, item["order_id"], item["link"])
-                if not hit:
-                    stats["unresolved"] += 1
-                    continue
-                if hit.get("company_id") and str(hit["company_id"]) != str(shop.id):
-                    stats["unresolved"] += 1
-                    continue
-                if hit.get("deleted"):
-                    marks[item["tab"]][item["row"]] = "видалений"
-                    stats["deleted"] += 1
-                elif hit.get("rating") in (1, 2, 3, 4, 5):
-                    current = int(hit["rating"])
-                    if current != item["original_rating"]:
-                        marks[item["tab"]][item["row"]] = f"редагували на {current} зірок"
-                        stats["edited"] += 1
-                    else:
-                        stats["unchanged"] += 1
-                else:
-                    stats["unresolved"] += 1
-            except Exception as exc:
+            hit = None
+            last_error = None
+            for opener in openers:
+                try:
+                    candidate = _direct_review(opener, item["order_id"], item["link"])
+                    if candidate and candidate.get("company_id") and str(candidate["company_id"]) != str(shop.id):
+                        continue
+                    if candidate:
+                        hit = candidate
+                        break
+                except Exception as exc:
+                    last_error = exc
+            if not hit:
                 stats["unresolved"] += 1
-                print(
-                    "[negative-existing] shop=%s order=%s error=%s" %
-                    (shop.name, item["order_id"], type(exc).__name__),
-                    flush=True,
-                )
+                if last_error:
+                    print(
+                        "[negative-existing] shop=%s order=%s error=%s" %
+                        (shop.name, item["order_id"], type(last_error).__name__),
+                        flush=True,
+                    )
+                continue
+            if hit.get("deleted"):
+                marks[item["tab"]][item["row"]] = "видалений"
+                stats["deleted"] += 1
+            elif hit.get("rating") in (1, 2, 3, 4, 5):
+                current = int(hit["rating"])
+                if current != item["original_rating"]:
+                    marks[item["tab"]][item["row"]] = f"редагували на {current} зірок"
+                    stats["edited"] += 1
+                else:
+                    stats["unchanged"] += 1
+            else:
+                stats["unresolved"] += 1
             time.sleep(0.12)
 
     # Re-read column R immediately before writing. Only still-empty cells qualify.
