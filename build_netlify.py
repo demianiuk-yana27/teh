@@ -1572,8 +1572,9 @@ s = s.replace('</body>',check_js+'</body>',1)
 
 
 # Negative reviews follow-up: read-only manager-facing report.
-s=s.replace('<div class="sub" data-view="negative-new-shops">• Нові магазини</div>',
-            '<div class="sub" data-view="negative-new-shops">• Нові магазини</div><div class="sub" data-view="negative-existing">• Перевірка наявних відгуків</div>',1)
+if 'data-view="negative-existing"' not in s:
+    s=s.replace('<div class="sub" data-view="negative-new-shops">• Нові магазини</div>',
+                '<div class="sub" data-view="negative-new-shops">• Нові магазини</div><div class="sub" data-view="negative-existing">• Перевірка наявних відгуків</div>',1)
 hanging_html='''<section class="view" id="negative-hanging">
 <div class="pagehead"><div class="pageicon">⏳</div><div><h2>Негативні відгуки — Висяки</h2>
 <p>Перевіряємо відгуки зі статусом «Перевірити чи редагували» та показуємо зміни оцінок за менеджерами. Таблиця не змінюється.</p></div></div>
