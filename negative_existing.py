@@ -35,12 +35,12 @@ def _rows(since, until):
             continue
         for row_number, values in enumerate(sheet.get("A:R"), 1):
             row = (values + [""] * 18)[:18]
+            review_day = _review_date(row[6])
+            if not review_day or review_day < since or review_day > until:
+                continue
             # Column R is user-owned once populated. Never inspect or change it further.
             if str(row[17] or "").strip():
                 skipped_filled += 1
-                continue
-            review_day = _review_date(row[6])
-            if not review_day or review_day < since or review_day > until:
                 continue
             order_match = re.search(r"\b\d{6,15}\b", str(row[3] or ""))
             rating = _rating(row[8])
