@@ -80,7 +80,7 @@ def _negative_template():
                 📊 Аналітика та показник роботи
             </button>
 
-            <h4 style="margin-top:28px">Перевірка наявних відгуків</h4>
+            <h4 style="margin-top:28px">Перевірка наявних відгуків про компанію</h4>
             <div class="setting">
                 <label for="existingReviewsSince">📅 Дата початку:</label>
                 <input type="date" id="existingReviewsSince" value="{{ default_existing_reviews_since }}">
