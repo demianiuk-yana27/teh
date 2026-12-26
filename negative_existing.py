@@ -135,7 +135,8 @@ def run_existing_review_check(since_raw, until_raw, login_map, shop_book, progre
             elif hit.get("rating") in (1, 2, 3, 4, 5):
                 current = int(hit["rating"])
                 if current != item["original_rating"]:
-                    marks[item["tab"]][item["row"]] = f"редагували на {current} зірок"
+                    suffix = "зірку" if current == 1 else "зірки" if current in (2, 3, 4) else "зірок"
+                    marks[item["tab"]][item["row"]] = f"редагували на {current} {suffix}"
                     stats["edited"] += 1
                 else:
                     stats["unchanged"] += 1
